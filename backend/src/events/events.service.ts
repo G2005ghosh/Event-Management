@@ -1,0 +1,108 @@
+import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+
+@Injectable()
+export class EventsService {
+  constructor(private prisma: PrismaService) {}
+
+  async findAll(query: { category?: string; status?: string; search?: string }) {
+    const where: any = {};
+    if (query.status) where.status = query.status;
+    else where.status = "published";
+    if (query.category) where.category = query.category;
+    if (query.search) {
+      where.OR = [
+        { title: { contains: query.search, mode: "insensitive" } },
+        { description: { contains: query.search, mode: "insensitive" } },
+      ];
+    }
+    return this.prisma.event.findMany({
+      where,
+      include: { ticketTiers: true, organizer: { include: { user: { select: { name: true } } } } },
+      orderBy: { startDate: "asc" },
+    });
+  }
+
+  async findOne(id: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      include: {
+        ticketTiers: true,
+        speakers: true,
+        sessions: { include: { speaker: true } },
+        sponsors: true,
+        organizer: { include: { user: { select: { name: true, email: true } } } },
+      },
+    });
+    if (!event) throw new NotFoundException("Event not found");
+    return event;
+  }
+
+  async findBySlug(slug: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { slug },
+      include: {
+        ticketTiers: true,
+        speakers: true,
+        sessions: { include: { speaker: true } },
+        sponsors: true,
+        organizer: { include: { user: { select: { name: true } } } },
+      },
+    });
+    if (!event) throw new NotFoundException("Event not found");
+    return event;
+  }
+
+  async create(userId: string, data: any) {
+    const organizer = await this.prisma.organizerProfile.findUnique({ where: { userId } });
+    if (!organizer) throw new ForbiddenException("Only organizers can create events");
+    const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
+    const { ticketTiers, ...eventData } = data;
+    const event = await this.prisma.event.create({
+      data: {
+        ...eventData,
+        slug,
+        organizerId: organizer.id,
+        ticketTiers: ticketTiers ? { create: ticketTiers } : undefined,
+      },
+      include: { ticketTiers: true },
+    });
+    return event;
+  }
+
+  async update(id: string, userId: string, data: any) {
+    const event = await this.prisma.event.findUnique({ where: { id }, include: { organizer: true } });
+    if (!event) throw new NotFoundException("Event not found");
+    if (event.organizer.userId !== userId) throw new ForbiddenException();
+    return this.prisma.event.update({ where: { id }, data, include: { ticketTiers: true } });
+  }
+
+  async remove(id: string, userId: string) {
+    const event = await this.prisma.event.findUnique({ where: { id }, include: { organizer: true } });
+    if (!event) throw new NotFoundException("Event not found");
+    if (event.organizer.userId !== userId) throw new ForbiddenException();
+    await this.prisma.event.delete({ where: { id } });
+    return { success: true };
+  }
+
+  async getOrganizerStats(userId: string) {
+    const organizer = await this.prisma.organizerProfile.findUnique({ where: { userId } });
+    if (!organizer) return { events: [], totalRevenue: 0, totalAttendees: 0 };
+
+    const events = await this.prisma.event.findMany({
+      where: { organizerId: organizer.id },
+      include: {
+        ticketTiers: true,
+        registrations: { include: { payment: true } },
+        _count: { select: { registrations: true } },
+      },
+    });
+
+    const totalAttendees = events.reduce((sum: number, e: any) => sum + e._count.registrations, 0);
+    const totalRevenue = events.reduce((sum: number, e: any) => {
+      return sum + e.registrations.reduce((s: number, r: any) => s + (r.payment?.amount || 0), 0);
+    }, 0);
+
+    return { events, totalAttendees, totalRevenue };
+  }
+}

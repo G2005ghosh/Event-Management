@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         String   @default("attendee")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  organizer     OrganizerProfile?
+  registrations Registration[]
+
+  @@map("users")
+}
+
+model OrganizerProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  companyName     String
+  verified        Boolean  @default(false)
+  payoutAccountId String?
+  createdAt       DateTime @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events Event[]
+
+  @@map("organizer_profiles")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  organizerId String
+  title       String
+  slug        String   @unique
+  description String
+  category    String   @default("conference")
+  startDate   DateTime
+  endDate     DateTime
+  venueName   String?
+  address     String?
+  city        String?
+  country     String?
+  isVirtual   Boolean  @default(false)
+  virtualLink String?
+  bannerUrl   String?
+  status      String   @default("draft")
+  maxCapacity Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organizer     OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  ticketTiers   TicketTier[]
+  speakers      Speaker[]
+  sessions      Session[]
+  sponsors      Sponsor[]
+  registrations Registration[]
+  promoCodes    PromoCode[]
+
+  @@map("events")
+}
+
+model TicketTier {
+  id            String    @id @default(uuid())
+  eventId       String
+  name          String
+  description   String?
+  price         Float     @default(0.0)
+  currency      String    @default("USD")
+  quantityTotal Int       @default(100)
+  quantitySold  Int       @default(0)
+  saleStart     DateTime?
+  saleEnd       DateTime?
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@map("ticket_tiers")
+}
+
+model Registration {
+  id           String    @id @default(uuid())
+  eventId      String
+  ticketTierId String
+  userId       String
+  status       String    @default("confirmed")
+  qrCodeToken  String    @unique @default(uuid())
+  checkedInAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketTier TicketTier @relation(fields: [ticketTierId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payment    Payment?
+
+  @@map("registrations")
+}
+
+model Payment {
+  id                String   @id @default(uuid())
+  registrationId    String   @unique
+  amount            Float
+  currency          String   @default("USD")
+  provider          String   @default("stripe")
+  providerPaymentId String   @default("manual")
+  status            String   @default("succeeded")
+  createdAt         DateTime @default(now())
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model PromoCode {
+  id            String    @id @default(uuid())
+  eventId       String
+  code          String
+  discountType  String    @default("percentage")
+  discountValue Float
+  maxUses       Int       @default(100)
+  usesCount     Int       @default(0)
+  expiresAt     DateTime?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, code])
+  @@map("promo_codes")
+}
+
+model Speaker {
+  id       String  @id @default(uuid())
+  eventId  String
+  name     String
+  bio      String?
+  photoUrl String?
+  company  String?
+  title    String?
+
+  event    Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@map("speakers")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  eventId   String
+  title     String
+  speakerId String?
+  startTime DateTime
+  endTime   DateTime
+  trackName String?
+  room      String?
+
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  speaker Speaker? @relation(fields: [speakerId], references: [id])
+
+  @@map("sessions")
+}
+
+model Sponsor {
+  id         String  @id @default(uuid())
+  eventId    String
+  name       String
+  logoUrl    String?
+  tier       String  @default("silver")
+  websiteUrl String?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("sponsors")
+}

@@ -1,0 +1,1 @@
+export default function EditEventPage() { return <main className="mx-auto max-w-6xl px-6 py-10"><h1 className="text-2xl font-semibold">Edit event</h1><p className="mt-2 text-neutral-600">Event editing is coming next.</p></main>; }
