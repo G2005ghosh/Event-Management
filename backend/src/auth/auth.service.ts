@@ -41,8 +41,17 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (!user) throw new UnauthorizedException("Invalid credentials");
 
+    if (user.isSuspended) {
+      throw new UnauthorizedException("Your account has been suspended by an administrator");
+    }
+
     const valid = await bcrypt.compare(dto.password, user.passwordHash);
     if (!valid) throw new UnauthorizedException("Invalid credentials");
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { lastActiveAt: new Date() },
+    });
 
     return this._sign(user);
   }

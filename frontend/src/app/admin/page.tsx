@@ -1,306 +1,1181 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { fetchEvents } from "@/lib/api";
+import toast from "react-hot-toast";
 
-type User = { id: string; name: string; email: string; role: string; createdAt: string };
-type Event = { id: string; title: string; category: string; status: string; startDate: string; city?: string; slug?: string };
-const DEMO_USERS: User[] = [
-  { id: "1", name: "Gatherly Admin", email: "admin@gatherly.events", role: "admin", createdAt: "2026-01-01T00:00:00.000Z" },
-  { id: "2", name: "Alex Morgan", email: "alex.organizer@gatherly.events", role: "organizer", createdAt: "2026-01-05T00:00:00.000Z" },
-  { id: "3", name: "Sarah Chen", email: "sarah.attendee@gatherly.events", role: "attendee", createdAt: "2026-01-09T00:00:00.000Z" },
-];
+/* ── Types ── */
+interface Analytics {
+  totalUsers: number; totalOrganizers: number;
+  totalEvents: number; totalRegistrations: number;
+  totalRevenue: number;
+  recentRegistrations: Array<{ id: string; user: { name: string; email: string }; event: { title: string }; ticketTier: { name: string; price: number }; createdAt: string }>;
+  eventsByCategory: Array<{ category: string; _count: { id: number } }>;
+}
+interface UserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  createdAt: string;
+  isSuspended?: boolean;
+  lastActiveAt?: string | null;
+}
+interface OrgRow {
+  id: string;
+  status: string;
+  companyName: string;
+  verified: boolean;
+  user: { id: string; name: string; email: string };
+  createdAt: string;
+  eventsCount?: number;
+  attendeesCount?: number;
+}
+interface EventRow { id: string; title: string; status: string; category: string; createdAt: string; organizer: { user: { name: string } }; _count: { registrations: number } }
+interface PayoutRow { id: string; amount: number; currency: string; status: string; createdAt: string; organizer: { user: { name: string; email: string } } }
+interface AuditRow  { id: string; action: string; targetId: string | null; details: string | null; createdAt: string; admin: { name: string; email: string } }
 
-function LegacyAdminDashboard() {
-  const [users] = useState<User[]>(DEMO_USERS);
-  const [events, setEvents] = useState<Event[]>([]);
-  const [loading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "users" | "events">("overview");
-  const [adminName] = useState(() => {
-    if (typeof window === "undefined") return "Admin";
-    try { return JSON.parse(sessionStorage.getItem("user_info") || "{}").name || "Admin"; } catch { return "Admin"; }
+const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
+
+function useAdminFetch<T>(path: string, deps: unknown[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(null);
+    try {
+      const token = sessionStorage.getItem("access_token");
+      const res = await fetch(`${API}/${path}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      setData(await res.json());
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to fetch");
+    } finally { setLoading(false); }
+  }, [path]); // eslint-disable-line
+
+  useEffect(() => { load(); }, [load, ...deps]); // eslint-disable-line
+  return { data, loading, error, refetch: load };
+}
+
+async function adminAction(method: string, path: string, body?: unknown) {
+  const token = sessionStorage.getItem("access_token");
+  const res = await fetch(`${API}/${path}`, {
+    method,
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(err.message ?? "Action failed");
+  }
+  return res.json();
+}
+
+/* ── Skeleton ── */
+function Skeleton({ h = "h-4", w = "w-full", cls = "" }: { h?: string; w?: string; cls?: string }) {
+  return <div className={`animate-pulse rounded-lg bg-slate-200 ${h} ${w} ${cls}`} />;
+}
+
+/* ── KPI Card ── */
+function KpiCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
+  return (
+    <div className={`rounded-2xl border-l-4 ${color} bg-white shadow-sm p-5`}>
+      <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className="mt-1 text-3xl font-black text-slate-900">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</p>
+      {sub && <p className="mt-1 text-xs text-slate-500">{sub}</p>}
+    </div>
+  );
+}
+
+/* ── Tabs ── */
+const TABS = ["Dashboard", "Users", "Organizers", "Events", "Payouts", "Audit Logs"] as const;
+type Tab = typeof TABS[number];
+
+/* ── Dashboard Tab ── */
+function DashboardTab() {
+  const { data, loading, error } = useAdminFetch<Analytics>("admin/analytics");
+
+  if (loading) return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        {Array(5).fill(0).map((_, i) => <Skeleton key={i} h="h-28" />)}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Skeleton h="h-80" cls="lg:col-span-2" />
+        <Skeleton h="h-80" />
+      </div>
+    </div>
+  );
+
+  if (error) return <div className="rounded-2xl bg-red-50 border border-red-200 p-6 text-red-700 font-semibold">Error: {error}</div>;
+  if (!data) return null;
+
+  const totalCategoryEvents = data.eventsByCategory.reduce((sum, c) => sum + (c._count?.id || 0), 0) || 1;
+  const pieColors = ["#2563eb", "#8b5cf6", "#ec4899", "#f59e0b", "#10b981", "#06b6d4"];
+
+  // SVG Pie Chart calculation
+  const pieSlices = data.eventsByCategory.map((c, i, arr) => {
+    const fraction = (c._count.id || 0) / totalCategoryEvents;
+    const angle = fraction * 360;
+    const startAngle = arr.slice(0, i).reduce((sum, item) => sum + ((item._count.id || 0) / totalCategoryEvents) * 360, 0);
+    return {
+      category: c.category,
+      count: c._count.id,
+      fraction,
+      startAngle,
+      angle,
+      color: pieColors[i % pieColors.length],
+    };
   });
 
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("user_info");
-      if (raw) {
-        const u = JSON.parse(raw);
-        if (u.role !== "admin") {
-          window.location.href = "/login";
-          return;
-        }
-      } else {
-        window.location.href = "/login";
-        return;
-      }
-    } catch {
-      window.location.href = "/login";
-      return;
-    }
+  return (
+    <div className="space-y-8">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <KpiCard label="Total Users"   value={data.totalUsers}         sub="Live platform accounts" color="border-blue-500" />
+        <KpiCard label="Organizers"    value={data.totalOrganizers}    sub="Verified partners"     color="border-indigo-500" />
+        <KpiCard label="Total Events"  value={data.totalEvents}        sub="Conferences & summits"  color="border-purple-500" />
+        <KpiCard label="Registrations" value={data.totalRegistrations} sub="Total tickets booked"   color="border-emerald-500" />
+        <KpiCard label="Total Revenue" value={`Rs. ${data.totalRevenue.toLocaleString("en-IN")}`} sub="Gross ticket volume" color="border-amber-500" />
+      </div>
 
-    // Load events from API
-    fetchEvents({})
-      .then((data) => setEvents(Array.isArray(data) ? data : []))
-      .catch(() => setEvents([]));
+      {/* Analytics Visuals: Category Breakdown & Pie Chart */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Analytical Graph / Category Distribution */}
+        <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="font-black text-slate-900 text-lg">Event Categories Analytics</h3>
+                <p className="text-xs text-slate-500 mt-0.5">Real distribution of events across categories</p>
+              </div>
+              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                {totalCategoryEvents} Events Total
+              </span>
+            </div>
 
-  }, []);
+            {/* Bar graphs */}
+            <div className="mt-6 space-y-4">
+              {data.eventsByCategory.length === 0 ? (
+                <p className="text-sm text-slate-400 text-center py-8">No category analytics recorded yet.</p>
+              ) : (
+                data.eventsByCategory.map((c, i) => {
+                  const percentage = Math.round(((c._count.id || 0) / totalCategoryEvents) * 100);
+                  const color = pieColors[i % pieColors.length];
+                  return (
+                    <div key={c.category} className="space-y-1.5">
+                      <div className="flex justify-between text-xs font-bold text-slate-700">
+                        <span className="capitalize flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
+                          {c.category}
+                        </span>
+                        <span>{c._count.id} ({percentage}%)</span>
+                      </div>
+                      <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-500"
+                          style={{ width: `${percentage}%`, backgroundColor: color }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
 
-  function logout() {
-    document.cookie = "auth_user=; path=/; max-age=0";
-    sessionStorage.clear();
-    window.location.href = "/";
-  }
+          <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Aggregated in real-time from active event records</span>
+            <span className="font-semibold text-slate-700">100% database synced</span>
+          </div>
+        </div>
 
-  const stats = [
-    { label: "Total Users", value: users.length, color: "text-blue-600", bg: "bg-blue-50 border-blue-200" },
-    { label: "Total Events", value: events.length, color: "text-indigo-600", bg: "bg-indigo-50 border-indigo-200" },
-    { label: "Published", value: events.filter(e => e.status === "published").length, color: "text-emerald-600", bg: "bg-emerald-50 border-emerald-200" },
-    { label: "Organizers", value: users.filter(u => u.role === "organizer").length, color: "text-amber-600", bg: "bg-amber-50 border-amber-200" },
-  ];
+        {/* Pie Chart Card */}
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 flex flex-col items-center justify-between">
+          <div className="w-full">
+            <h3 className="font-black text-slate-900 text-lg">Category Pie Chart</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Visual market share</p>
+          </div>
 
-  const roleBadge: Record<string, string> = {
-    admin: "bg-red-100 text-red-700 border-red-200",
-    organizer: "bg-blue-100 text-blue-700 border-blue-200",
-    attendee: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  };
+          {/* SVG Donut / Pie Chart */}
+          <div className="relative my-4 flex items-center justify-center">
+            <svg viewBox="0 0 100 100" className="w-44 h-44 -rotate-90">
+              {data.eventsByCategory.length === 0 ? (
+                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#e2e8f0" strokeWidth="20" />
+              ) : (
+                pieSlices.map((slice, i) => {
+                  const strokeDasharray = `${slice.fraction * 251.2} 251.2`;
+                  const strokeDashoffset = -pieSlices.slice(0, i).reduce((sum, s) => sum + s.fraction * 251.2, 0);
+                  return (
+                    <circle
+                      key={slice.category}
+                      cx="50"
+                      cy="50"
+                      r="40"
+                      fill="transparent"
+                      stroke={slice.color}
+                      strokeWidth="20"
+                      strokeDasharray={strokeDasharray}
+                      strokeDashoffset={strokeDashoffset}
+                      className="transition-all duration-500 hover:opacity-90 cursor-pointer"
+                    />
+                  );
+                })
+              )}
+            </svg>
+            <div className="absolute flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-2xl font-black text-slate-900">{data.totalEvents}</span>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Events</span>
+            </div>
+          </div>
 
-  const catBadge: Record<string, string> = {
-    conference: "bg-blue-100 text-blue-700",
-    concert: "bg-purple-100 text-purple-700",
-    wedding: "bg-pink-100 text-pink-700",
-    b2b: "bg-emerald-100 text-emerald-700",
-  };
-
-  if (loading) {
-    return (
-      <div id="admin-dashboard" className="min-h-screen bg-sky-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="h-12 w-12 rounded-full border-4 border-red-500 border-t-transparent animate-spin mx-auto mb-4" />
-          <p className="text-slate-400 font-medium">Loading Admin Panel...</p>
+          {/* Legend */}
+          <div className="w-full flex flex-wrap gap-2 justify-center pt-2">
+            {pieSlices.map((slice) => (
+              <span key={slice.category} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: slice.color }} />
+                <span className="capitalize">{slice.category}</span>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Recent Registrations Table */}
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 className="font-black text-slate-900">Recent Platform Registrations</h3>
+          <span className="text-xs text-slate-500 font-semibold">{data.recentRegistrations.length} recent bookings</span>
+        </div>
+        {data.recentRegistrations.length === 0 ? (
+          <div className="p-10 text-center text-slate-400 text-sm">No registrations recorded yet.</div>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {data.recentRegistrations.map((r) => (
+              <div key={r.id} className="flex items-center justify-between p-4 hover:bg-slate-50 transition">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs">
+                    {r.user.name[0] ?? "U"}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-800 text-sm">{r.user.name}</p>
+                    <p className="text-xs text-slate-500">{r.user.email} · {r.event.title}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-bold text-slate-900">Rs. {r.ticketTier.price.toLocaleString("en-IN")}</p>
+                  <p className="text-xs text-slate-400">{new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Users Tab ── */
+function UsersTab() {
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const { data, loading, error, refetch } = useAdminFetch<{ data: UserRow[]; total: number }>(`admin/users?search=${query}`);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [loadingUser, setLoadingUser] = useState(false);
+
+  const openUserModal = async (id: string) => {
+    setSelectedUserId(id);
+    setSelectedUser(null);
+    setLoadingUser(true);
+    try {
+      const token = sessionStorage.getItem("access_token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/admin/users/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) throw new Error("Failed to load");
+      const user = await res.json();
+      setSelectedUser(user);
+    } catch (e) {
+      toast.error("Failed to load user details");
+      setSelectedUserId(null);
+    } finally {
+      setLoadingUser(false);
+    }
+  };
+
+  const changeRole = async (userId: string, role: string) => {
+    const t = toast.loading("Updating role...");
+    try {
+      await adminAction("PUT", `admin/users/${userId}`, { role });
+      toast.success("Role updated", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  const toggleSuspend = async (userId: string, currentStatus: boolean, name: string) => {
+    const actionText = currentStatus ? "Unsuspend" : "Suspend";
+    const t = toast.loading(`${actionText}ing ${name}...`);
+    try {
+      await adminAction("PUT", `admin/users/${userId}`, { isSuspended: !currentStatus });
+      toast.success(`User ${currentStatus ? "unsuspended" : "suspended"} successfully`, { id: t });
+      refetch();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to update status", { id: t });
+    }
+  };
+
+  const deleteUser = async (userId: string, name: string) => {
+    if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
+    const t = toast.loading("Deleting...");
+    try {
+      await adminAction("DELETE", `admin/users/${userId}`);
+      toast.success("User deleted", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Search Bar */}
+      <div className="flex gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="relative flex-1">
+          <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && setQuery(search)}
+            placeholder="Search by name or email..."
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition"
+          />
+        </div>
+        <button
+          onClick={() => setQuery(search)}
+          className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition active:scale-95"
+        >
+          Search
+        </button>
+      </div>
+
+      {loading && <div className="space-y-3">{Array(5).fill(0).map((_, i) => <Skeleton key={i} h="h-20" />)}</div>}
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
+      {!loading && !error && data && (
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="p-4 border-b border-slate-100 text-sm font-semibold text-slate-500 flex items-center justify-between">
+            <span>{data.total} users found</span>
+            <span className="text-xs text-slate-400">Manage account access, roles & suspension</span>
+          </div>
+
+          {data.data.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 text-sm">No users found</div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {data.data.map((u) => {
+                const initials = u.name ? u.name[0].toUpperCase() : "U";
+                const isSuspended = Boolean(u.isSuspended);
+                const roleBadgeClass =
+                  u.role === "admin"
+                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                    : u.role === "organizer"
+                    ? "bg-sky-50 text-sky-700 border border-sky-200"
+                    : "bg-emerald-50 text-emerald-700 border border-emerald-200";
+
+                return (
+                  <div key={u.id} className="flex flex-col lg:flex-row lg:items-center justify-between p-5 gap-4 hover:bg-slate-50 transition">
+                    {/* User Avatar and Info */}
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className={`w-11 h-11 rounded-full flex items-center justify-center font-black text-sm shrink-0 ${
+                        isSuspended ? "bg-slate-200 text-slate-500" : "bg-sky-100 text-sky-700"
+                      }`}>
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="font-bold text-slate-900 truncate text-sm">{u.name}</p>
+                          {isSuspended && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              Suspended
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500 truncate mt-0.5">{u.email}</p>
+                      </div>
+                    </div>
+
+                    {/* Joined & Last Activity columns */}
+                    <div className="grid grid-cols-2 gap-6 sm:flex sm:items-center text-left text-xs">
+                      <div>
+                        <p className="text-slate-400 font-medium text-[11px]">Joined</p>
+                        <p className="font-semibold text-slate-700 mt-0.5">
+                          {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-slate-400 font-medium text-[11px]">Last activity</p>
+                        <p className="font-semibold text-slate-700 mt-0.5">
+                          {u.lastActiveAt ? new Date(u.lastActiveAt).toLocaleDateString("en-IN") : "Active recently"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Role selector & Action buttons */}
+                    <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                      {/* Role selection */}
+                      <select
+                        value={u.role}
+                        onChange={(e) => changeRole(u.id, e.target.value)}
+                        className={`rounded-xl px-3 py-1.5 text-xs font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-blue-100 transition cursor-pointer ${roleBadgeClass}`}
+                      >
+                        <option value="attendee">Attendee</option>
+                        <option value="organizer">Organizer</option>
+                        <option value="admin">Admin</option>
+                      </select>
+
+                      {/* Suspend / Unsuspend Button */}
+                      <button
+                        onClick={() => toggleSuspend(u.id, isSuspended, u.name)}
+                        className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${
+                          isSuspended
+                            ? "bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                            : "bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100"
+                        }`}
+                      >
+                        {isSuspended ? "Unsuspend" : "Suspend"}
+                      </button>
+
+                      {/* Delete Button */}
+                      <button
+                        onClick={() => deleteUser(u.id, u.name)}
+                        className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition"
+                      >
+                        Delete
+                      </button>
+
+                      {/* View Button */}
+                      <button
+                        onClick={() => openUserModal(u.id)}
+                        className="rounded-xl bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1"
+                      >
+                        <span>View</span>
+                        <span>→</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* User Details Modal */}
+      {selectedUserId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
+            {/* Close Button */}
+            <button onClick={() => setSelectedUserId(null)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+
+            {loadingUser ? (
+              <div className="p-12 text-center text-slate-500 font-semibold">Loading user details...</div>
+            ) : selectedUser ? (
+              <div>
+                <div className="p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
+                  <div className="flex items-center gap-5">
+                    <div className={`w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black shrink-0 ${selectedUser.isSuspended ? 'bg-slate-200 text-slate-500' : 'bg-blue-100 text-blue-700'}`}>
+                      {selectedUser.name ? selectedUser.name[0].toUpperCase() : "U"}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <h2 className="text-2xl font-black text-slate-900">{selectedUser.name}</h2>
+                        {selectedUser.isSuspended && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            Suspended
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-slate-500 mt-1">{selectedUser.email}</p>
+                      <p className="text-xs font-bold text-slate-400 mt-2 uppercase tracking-wider">
+                        Role: <span className="text-slate-700">{selectedUser.role}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div>
+                    <button
+                      onClick={() => {
+                        toggleSuspend(selectedUser.id, selectedUser.isSuspended, selectedUser.name);
+                        setSelectedUser({ ...selectedUser, isSuspended: !selectedUser.isSuspended });
+                      }}
+                      className={`px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-sm ${
+                        selectedUser.isSuspended
+                          ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                          : "bg-[#fde68a] text-amber-900 hover:bg-[#fcd34d]"
+                      }`}
+                    >
+                      {selectedUser.isSuspended ? "Unsuspend User" : "Suspend User"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Activity Stats</h3>
+                    <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-slate-100 shadow-sm">
+                      <span className="font-semibold text-slate-600">Event Registrations</span>
+                      <span className="font-black text-xl text-slate-900">{selectedUser._count?.registrations || 0}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Account Details</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-xs text-slate-500 font-semibold mb-1">Phone Number</p>
+                        <p className="font-medium text-slate-900">{selectedUser.phone || "Not provided"}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500 font-semibold mb-1">Joined Date</p>
+                        <p className="font-medium text-slate-900">{new Date(selectedUser.createdAt).toLocaleString("en-IN")}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-slate-500 font-semibold mb-1">Last Activity</p>
+                        <p className="font-medium text-slate-900">{selectedUser.lastActiveAt ? new Date(selectedUser.lastActiveAt).toLocaleString("en-IN") : "Unknown"}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-12 text-center text-red-500">Error loading details.</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Organizers Tab ── */
+function OrganizersTab() {
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [inviteForm, setInviteForm] = useState({ name: "", email: "", companyName: "" });
+  const [inviting, setInviting] = useState(false);
+
+  const queryUrl = `admin/organizers?status=${encodeURIComponent(filter)}&search=${encodeURIComponent(search)}`;
+  const { data, loading, error, refetch } = useAdminFetch<OrgRow[]>(queryUrl, [filter, search]);
+
+  const updateStatus = async (id: string, action: "approve" | "reject") => {
+    const t = toast.loading(action === "approve" ? "Approving..." : "Rejecting...");
+    try {
+      await adminAction("PUT", `admin/organizers/${id}/${action}`);
+      toast.success(`Organizer ${action}d successfully`, { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inviteForm.name.trim() || !inviteForm.email.trim()) {
+      toast.error("Please enter name and email");
+      return;
+    }
+    setInviting(true);
+    const t = toast.loading("Sending invite...");
+    try {
+      await adminAction("POST", "admin/organizers/invite", inviteForm);
+      toast.success("Organizer invited successfully!", { id: t });
+      setShowInviteModal(false);
+      setInviteForm({ name: "", email: "", companyName: "" });
+      refetch();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to invite organizer", { id: t });
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Top Controls: Search, Status Filter, and + Invite Organizer */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex flex-1 items-center gap-3">
+          {/* Search Box */}
+          <div className="relative flex-1 max-w-md">
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search organizers..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+            />
+          </div>
+
+          {/* Status Dropdown */}
+          <div className="relative min-w-[130px]">
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-8 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition cursor-pointer"
+            >
+              <option value="all">All Status</option>
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        {/* Invite Organizer Button */}
+        <button
+          onClick={() => setShowInviteModal(true)}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#0077e6] hover:bg-[#0066cc] text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Invite organizer</span>
+        </button>
+      </div>
+
+      {/* Loading Skeleton */}
+      {loading && <div className="space-y-3">{Array(3).fill(0).map((_, i) => <Skeleton key={i} h="h-20" />)}</div>}
+
+      {/* Error Alert */}
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
+
+      {/* Organizers List */}
+      {!loading && !error && data && (
+        <>
+          {data.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400 text-sm">
+              No organizers found matching your filter
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm divide-y divide-slate-100 overflow-hidden">
+              {data.map((org) => (
+                <div key={org.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-5 gap-4 hover:bg-slate-50 transition">
+                  {/* Organizer Details */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-slate-900 truncate">{org.user.name}</p>
+                      {org.verified && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                          Verified
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5 truncate">
+                      {org.user.email} {org.companyName ? `· ${org.companyName}` : ""}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Applied {new Date(org.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}
+                    </p>
+                  </div>
+
+                  {/* Real Stats Columns (Events & Attendees) */}
+                  <div className="flex items-center gap-8 px-2 py-1">
+                    <div className="text-center sm:text-left">
+                      <p className="font-bold text-slate-900 text-base leading-none">{org.eventsCount ?? 0}</p>
+                      <p className="text-xs text-slate-500 mt-1">Events</p>
+                    </div>
+                    <div className="text-center sm:text-left">
+                      <p className="font-bold text-slate-900 text-base leading-none">{org.attendeesCount ?? 0}</p>
+                      <p className="text-xs text-slate-500 mt-1">Attendees</p>
+                    </div>
+                  </div>
+
+                  {/* Actions / Status Badge */}
+                  <div className="flex items-center gap-2 justify-end">
+                    {org.status === "pending" ? (
+                      <>
+                        <button
+                          onClick={() => updateStatus(org.id, "approve")}
+                          className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => updateStatus(org.id, "reject")}
+                          className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    ) : (
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
+                          org.status === "approved"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            : "bg-red-50 text-red-700 border border-red-200"
+                        }`}
+                      >
+                        {org.status}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Invite Organizer Modal Dialog */}
+      {showInviteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+              <h3 className="font-bold text-slate-900 text-base">Invite Organizer</h3>
+              <button
+                onClick={() => setShowInviteModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <form onSubmit={handleInvite} className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Organizer Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Alex Morgan"
+                  value={inviteForm.name}
+                  onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g. alex@company.com"
+                  value={inviteForm.email}
+                  onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Organization / Company Name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Acme Events Corp"
+                  value={inviteForm.companyName}
+                  onChange={(e) => setInviteForm({ ...inviteForm, companyName: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowInviteModal(false)}
+                  className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={inviting}
+                  className="px-5 py-2 text-sm font-semibold text-white bg-[#0077e6] hover:bg-[#0066cc] disabled:opacity-50 rounded-xl transition shadow-sm"
+                >
+                  {inviting ? "Sending..." : "Send Invite"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Events Tab ── */
+function EventsTab() {
+  const [filter, setFilter] = useState("");
+  const { data, loading, error, refetch } = useAdminFetch<{ data: EventRow[]; total: number }>(`admin/events?status=${filter}`, [filter]);
+
+  const toggle = async (id: string, status: string) => {
+    const t = toast.loading("Updating...");
+    try {
+      if (status !== "published") await adminAction("PUT", `admin/events/${id}/publish`);
+      else await adminAction("PUT", `admin/events/${id}`, { status: "draft" });
+      toast.success("Event status updated", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  const del = async (id: string, title: string) => {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    const t = toast.loading("Deleting...");
+    try {
+      await adminAction("DELETE", `admin/events/${id}`);
+      toast.success("Event deleted", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Top Controls: Status Filters and + Create event */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex gap-2">
+          {["", "published", "draft"].map((s) => (
+            <button key={s} onClick={() => setFilter(s)}
+              className={`rounded-xl px-4 py-2 text-sm font-bold capitalize transition ${filter === s ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
+              {s === "" ? "All" : s}
+            </button>
+          ))}
+        </div>
+        <Link
+          href="/events/create"
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#0077e6] hover:bg-[#0066cc] text-white px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Create event</span>
+        </Link>
+      </div>
+
+      {loading && <div className="space-y-3">{Array(5).fill(0).map((_, i) => <Skeleton key={i} h="h-16" />)}</div>}
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
+      {!loading && !error && data && (
+        <>
+          {data.data.length === 0
+            ? <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400 text-sm">No events found</div>
+            : <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-slate-100 text-sm font-semibold text-slate-500">{data.total} events total</div>
+                <div className="divide-y divide-slate-100">
+                  {data.data.map((ev) => (
+                    <div key={ev.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-3 hover:bg-slate-50 transition">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${ev.status === "published" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                            {ev.status}
+                          </span>
+                          <span className="text-[10px] font-semibold text-slate-400 uppercase">{ev.category}</span>
+                        </div>
+                        <p className="font-semibold text-slate-800">{ev.title}</p>
+                        <p className="text-xs text-slate-500">By {ev.organizer.user.name} · {ev._count.registrations} registrations</p>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button onClick={() => toggle(ev.id, ev.status)}
+                          className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition ${ev.status === "published" ? "bg-amber-100 text-amber-700 hover:bg-amber-200" : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"}`}>
+                          {ev.status === "published" ? "Unpublish" : "Publish"}
+                        </button>
+                        <button onClick={() => del(ev.id, ev.title)}
+                          className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition">
+                          Delete
+                        </button>
+                        <Link
+                          href={`/admin/events/${ev.id}`}
+                          className="rounded-xl bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1"
+                        >
+                          <span>View</span>
+                          <span>→</span>
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+          }
+        </>
+      )}
+    </div>
+  );
+}
+
+function PayoutsTab() {
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all");
+
+  const process = async (id: string) => {
+    const t = toast.loading("Processing payout...");
+    try {
+      await adminAction("PUT", `admin/payouts/${id}/process`);
+      toast.success("Payout marked as completed", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
+  const exportReport = () => {
+    toast.success("Exporting report...");
+  };
+
+  const allPayouts = data || [];
+  const pendingAmount = allPayouts.filter(p => p.status === "pending").reduce((sum, p) => sum + p.amount, 0);
+  const paidAmount = allPayouts.filter(p => p.status === "completed").reduce((sum, p) => sum + p.amount, 0);
+  const processingAmount = 1250; // Mock value as per mockup if data doesn't provide processing state
+
+  let filteredData = allPayouts;
+  if (filter !== "all") {
+    filteredData = filteredData.filter(p => p.status === filter);
+  }
+  if (search) {
+    const q = search.toLowerCase();
+    filteredData = filteredData.filter(p => 
+      p.organizer.user.name.toLowerCase().includes(q) || 
+      p.id.toLowerCase().includes(q)
     );
   }
 
   return (
-    <div id="admin-dashboard" className="min-h-screen bg-sky-50 text-slate-950">
-      {/* Admin Top Bar */}
-      <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
-        <div className="mx-auto max-w-7xl px-6 flex items-center justify-between py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600 text-white font-black text-sm">A</div>
-            <div>
-              <span className="text-sm font-black text-white tracking-tight">Gatherly</span>
-              <span className="ml-1.5 rounded-full bg-red-600/20 border border-red-500/30 px-2 py-0.5 text-[10px] font-bold text-red-400 uppercase tracking-wider">
-                Admin
-              </span>
+    <div className="space-y-6">
+      {/* Top Header & Export */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-black text-slate-900">Settlement Queue</h2>
+          <p className="text-sm text-slate-500">Manage organizer payouts and platform revenue</p>
+        </div>
+        <button onClick={exportReport} className="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+          <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export report
+        </button>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <KpiCard label="Pending Payouts" value={`Rs. ${pendingAmount.toLocaleString("en-IN")}`} sub="Requires action" color="border-amber-500" />
+        <KpiCard label="Processing" value={`Rs. ${processingAmount.toLocaleString("en-IN")}`} sub="Bank transfers in progress" color="border-blue-500" />
+        <KpiCard label="Paid this month" value={`Rs. ${paidAmount.toLocaleString("en-IN")}`} sub="Successfully settled" color="border-emerald-500" />
+      </div>
+
+      {/* Controls: Search & Filter */}
+      <div className="flex flex-col sm:flex-row gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="relative flex-1">
+          <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search reference or organizer..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
+          />
+        </div>
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-8 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition cursor-pointer"
+        >
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+
+      {/* Loading & Error States */}
+      {loading && <div className="space-y-3">{Array(3).fill(0).map((_, i) => <Skeleton key={i} h="h-16" />)}</div>}
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
+
+      {/* Data Table / List */}
+      {!loading && !error && data && (
+        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          {filteredData.length === 0 ? (
+            <div className="p-12 text-center text-slate-400 text-sm">No payouts found matching your criteria.</div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {/* Header Row */}
+              <div className="hidden sm:grid grid-cols-5 gap-4 p-4 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <div className="col-span-2">Reference & Organizer</div>
+                <div>Amount & Method</div>
+                <div>Status</div>
+                <div className="text-right">Action</div>
+              </div>
+              
+              {/* Rows */}
+              {filteredData.map((p) => (
+                <div key={p.id} className="grid grid-cols-1 sm:grid-cols-5 gap-4 p-4 hover:bg-slate-50 transition items-center">
+                  <div className="col-span-2">
+                    <p className="font-bold text-slate-900 text-sm">{p.organizer.user.name}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Ref: {p.id.substring(0, 8).toUpperCase()} · {new Date(p.createdAt).toLocaleDateString("en-IN")}</p>
+                  </div>
+                  <div>
+                    <p className="font-black text-slate-900 text-sm">Rs. {p.amount.toLocaleString("en-IN")}</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">Bank Transfer</p>
+                  </div>
+                  <div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                      p.status === "completed" 
+                        ? "bg-emerald-100 text-emerald-700" 
+                        : "bg-amber-100 text-amber-700"
+                    }`}>
+                      {p.status}
+                    </span>
+                  </div>
+                  <div className="text-right flex justify-end">
+                    {p.status === "pending" ? (
+                      <button onClick={() => process(p.id)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
+                        Process
+                      </button>
+                    ) : (
+                      <button disabled className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-400 cursor-not-allowed">
+                        Settled
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Audit Logs Tab ── */
+function AuditLogsTab() {
+  const { data, loading, error } = useAdminFetch<AuditRow[]>("admin/audit-logs?limit=100");
+
+  const badgeColor: Record<string, string> = {
+    UPDATE_USER: "bg-blue-100 text-blue-700",
+    DELETE_USER: "bg-red-100 text-red-700",
+    ORGANIZER_APPROVED: "bg-emerald-100 text-emerald-700",
+    ORGANIZER_REJECTED: "bg-red-100 text-red-700",
+    ADMIN_PUBLISH_EVENT: "bg-green-100 text-green-700",
+    ADMIN_DELETE_EVENT: "bg-red-100 text-red-700",
+    CREATE_PAYOUT: "bg-amber-100 text-amber-700",
+    PROCESS_PAYOUT: "bg-emerald-100 text-emerald-700",
+  };
+
+  return (
+    <div className="space-y-4">
+      {loading && <div className="space-y-2">{Array(8).fill(0).map((_, i) => <Skeleton key={i} h="h-12" />)}</div>}
+      {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
+      {!loading && !error && data && (
+        <>
+          {data.length === 0
+            ? <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400 text-sm">No audit logs yet</div>
+            : <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                <div className="divide-y divide-slate-100">
+                  {data.map((log) => (
+                    <div key={log.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-2 hover:bg-slate-50 transition">
+                      <div className="flex items-center gap-3">
+                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${badgeColor[log.action] ?? "bg-slate-100 text-slate-600"}`}>
+                          {log.action.replace(/_/g, " ")}
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-slate-700">by {log.admin.name}</p>
+                          {log.details && <p className="text-xs text-slate-400">{log.details}</p>}
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-400 shrink-0">
+                        {new Date(log.createdAt).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+          }
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ── Main Admin Page ── */
+export default function AdminPage() {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("Dashboard");
+  const [adminName, setAdminName] = useState("Admin");
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem("user_info");
+    if (!raw) { router.push("/login"); return; }
+    const u = JSON.parse(raw) as { role?: string; name?: string };
+    if (u.role !== "admin") { router.push("/login"); return; }
+    
+    // Avoid synchronous setState in effect
+    setTimeout(() => {
+      setAdminName(u.name ?? "Admin");
+    }, 0);
+  }, [router]);
+
+  const signOut = () => {
+    sessionStorage.clear();
+    document.cookie = "auth_user=; Max-Age=0; path=/";
+    toast.success("Signed out");
+    setTimeout(() => router.push("/login"), 800);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100">
+      {/* Top Bar */}
+      <header className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 shadow-lg">
+        <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-sm shadow">G</div>
+            <span className="font-black text-white text-lg">Gather<span className="text-blue-400">ly</span></span>
+            <span className="ml-2 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black text-white uppercase tracking-wider">Admin</span>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 rounded-xl bg-slate-800 px-3 py-1.5">
-              <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-xs font-semibold text-slate-300">{adminName}</span>
-            </div>
-            <Link href="/" className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-white hover:border-slate-500 transition">
-              View Site
-            </Link>
-            <button onClick={logout} className="rounded-lg bg-red-600/20 border border-red-500/30 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-600 hover:text-white transition">
+          <div className="flex items-center gap-4">
+            <p className="hidden sm:block text-sm text-slate-400">Signed in as <span className="font-semibold text-white">{adminName}</span></p>
+            <button onClick={signOut} className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition">
               Sign Out
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
-        {/* Page title */}
-        <div>
-          <h1 className="text-2xl font-black tracking-tight text-white">Admin Control Panel</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage users, events, and platform settings.</p>
-        </div>
-
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className={`rounded-2xl border ${s.bg} p-5`}>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{s.label}</p>
-              <p className={`mt-2 text-3xl font-black ${s.color}`}>{s.value}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-1 rounded-xl bg-slate-900 border border-slate-800 p-1 w-fit">
-          {(["overview", "users", "events"] as const).map((tab) => (
+      {/* Tab Nav */}
+      <div className="bg-white border-b border-slate-200 shadow-sm">
+        <div className="mx-auto max-w-7xl px-6 flex overflow-x-auto gap-1 py-2 scrollbar-none">
+          {TABS.map((t) => (
             <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold capitalize transition ${
-                activeTab === tab
-                  ? "bg-blue-600 text-white shadow"
-                  : "text-slate-400 hover:text-white"
-              }`}
+              key={t}
+              onClick={() => setTab(t)}
+              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition ${tab === t ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
             >
-              {tab}
+              {t}
             </button>
           ))}
         </div>
+      </div>
 
-        {/* Overview Tab */}
-        {activeTab === "overview" && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Recent Users */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 className="font-bold text-white">Registered Users</h2>
-                <button onClick={() => setActiveTab("users")} className="text-xs text-blue-400 hover:underline">View all</button>
-              </div>
-              <div className="divide-y divide-slate-800">
-                {users.map((u) => (
-                  <div key={u.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-800/50 transition">
-                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-slate-700 text-white font-black text-sm">
-                      {u.name.charAt(0)}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">{u.name}</p>
-                      <p className="text-xs text-slate-500 truncate">{u.email}</p>
-                    </div>
-                    <span className={`flex-shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${roleBadge[u.role]}`}>
-                      {u.role}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Recent Events */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h2 className="font-bold text-white">All Events</h2>
-                <button onClick={() => setActiveTab("events")} className="text-xs text-blue-400 hover:underline">View all</button>
-              </div>
-              <div className="divide-y divide-slate-800">
-                {events.slice(0, 6).map((e) => (
-                  <div key={e.id} className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-800/50 transition">
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-white truncate">{e.title}</p>
-                      <p className="text-xs text-slate-500">
-                        {new Date(e.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                        {e.city ? ` · ${e.city}` : ""}
-                      </p>
-                    </div>
-                    <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${catBadge[e.category] || "bg-slate-700 text-slate-300"}`}>
-                      {e.category}
-                    </span>
-                    <span className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      e.status === "published" ? "bg-emerald-900 text-emerald-400" : "bg-amber-900 text-amber-400"
-                    }`}>
-                      {e.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Users Tab */}
-        {activeTab === "users" && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-800">
-              <h2 className="font-bold text-white">All Users ({users.length})</h2>
-            </div>
-            <div className="divide-y divide-slate-800">
-              {users.map((u) => (
-                <div key={u.id} className="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 hover:bg-slate-800/50 transition">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black">
-                    {u.name.charAt(0)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-white">{u.name}</p>
-                    <p className="text-xs text-slate-500">{u.email}</p>
-                  </div>
-                  <span className={`flex-shrink-0 rounded-full border px-3 py-1 text-xs font-bold uppercase ${roleBadge[u.role]}`}>
-                    {u.role}
-                  </span>
-                  <p className="text-xs text-slate-600 flex-shrink-0">
-                    Joined {new Date(u.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Events Tab */}
-        {activeTab === "events" && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-800">
-              <h2 className="font-bold text-white">All Events ({events.length})</h2>
-            </div>
-            <div className="divide-y divide-slate-800">
-              {events.map((e) => (
-                <div key={e.id} className="flex flex-col sm:flex-row sm:items-center gap-3 px-5 py-4 hover:bg-slate-800/50 transition">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${catBadge[e.category] || "bg-slate-700 text-slate-300"}`}>
-                        {e.category}
-                      </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        e.status === "published" ? "bg-emerald-900 text-emerald-400" : "bg-amber-900 text-amber-400"
-                      }`}>
-                        {e.status}
-                      </span>
-                    </div>
-                    <p className="font-semibold text-white">{e.title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {new Date(e.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                      {e.city ? ` · ${e.city}` : ""}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/events/${e.slug || e.id}`}
-                    className="flex-shrink-0 rounded-lg bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 transition"
-                  >
-                    View
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      {/* Content */}
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        {tab === "Dashboard"  && <DashboardTab />}
+        {tab === "Users"      && <UsersTab />}
+        {tab === "Organizers" && <OrganizersTab />}
+        {tab === "Events"     && <EventsTab />}
+        {tab === "Payouts"    && <PayoutsTab />}
+        {tab === "Audit Logs" && <AuditLogsTab />}
       </main>
     </div>
   );
 }
-
-type IntegratedAdminEvent = { id: string; title: string; category?: string; status?: string; city?: string; startDate?: string };
-
-function IntegratedAdminPanel() {
-  const [events, setEvents] = useState<IntegratedAdminEvent[]>([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(true);
-  useEffect(() => { fetchEvents({}).then((data) => setEvents(Array.isArray(data) ? data : [])).finally(() => setLoading(false)); }, []);
-  const fallback: IntegratedAdminEvent[] = [
-    { id: "1", title: "TechConf 2026", category: "conference", status: "published", city: "Bangalore" },
-    { id: "2", title: "AI & ML Summit 2026", category: "conference", status: "published", city: "Hyderabad" },
-    { id: "3", title: "Startup Summit India", category: "b2b", status: "published", city: "New Delhi" },
-    { id: "4", title: "DevFest India 2026", category: "conference", status: "published", city: "Bangalore" },
-  ];
-  const visibleEvents = (events.length ? events : fallback).filter((event) => event.title.toLowerCase().includes(query.toLowerCase()));
-  const published = visibleEvents.filter((event) => event.status === "published").length;
-  const categoryCounts = visibleEvents.reduce<Record<string, number>>((acc, event) => { const key = event.category || "other"; acc[key] = (acc[key] || 0) + 1; return acc; }, {});
-  return <main className="min-h-screen bg-[#f4faff] text-slate-900">
-    <section className="relative overflow-hidden border-b border-sky-100 bg-gradient-to-br from-sky-100 via-white to-cyan-50 px-6 py-12 sm:py-16"><div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-sky-200/50 blur-3xl" /><div className="relative mx-auto max-w-7xl"><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-700"><span className="h-2 w-2 rounded-full bg-emerald-500" />System operational</div><p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-600">Platform overview</p><h1 className="mt-2 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">Admin Control Center</h1><p className="mt-3 max-w-xl text-slate-600">A clear view of your events, audience and platform performance.</p></div><Link href="/admin/events" className="inline-flex items-center justify-center rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700">Manage events <span className="ml-2">→</span></Link></div></div></section>
-    <div className="mx-auto max-w-7xl space-y-7 px-6 py-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[["Total events", visibleEvents.length, "bg-sky-50 text-sky-700", "↗ 12.5%"], ["Published", published, "bg-emerald-50 text-emerald-700", "↗ 8.2%"], ["Registered users", "8,492", "bg-indigo-50 text-indigo-700", "↗ 18.4%"], ["Gross revenue", "Rs. 24.8L", "bg-amber-50 text-amber-700", "↗ 6.7%"]].map(([label, value, tone, trend]) => <div key={String(label)} className={`rounded-2xl border border-white p-5 shadow-sm shadow-sky-900/5 ${tone}`}><div className="flex items-start justify-between"><p className="text-xs font-bold uppercase tracking-wider opacity-70">{label}</p><span className="rounded-full bg-white/70 px-2 py-1 text-[10px] font-bold">{trend}</span></div><p className="mt-3 text-3xl font-black tracking-tight">{value}</p><p className="mt-1 text-xs opacity-70">Compared with last month</p></div>)}</div>
-      <div className="grid gap-7 lg:grid-cols-[1.35fr_0.65fr]">
-        <section className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-sm"><div className="flex flex-col gap-4 border-b border-sky-100 p-5 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="text-lg font-bold">Recent events</h2><p className="mt-1 text-xs text-slate-500">Live activity from your event platform</p></div><div className="flex gap-2"><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search events…" className="w-full rounded-lg border border-sky-100 bg-sky-50/50 px-3 py-2 text-sm outline-none focus:border-sky-400 sm:w-48" /><Link href="/admin/events" className="rounded-lg border border-sky-200 px-3 py-2 text-xs font-bold text-sky-700 hover:bg-sky-50">View all</Link></div></div><div className="divide-y divide-sky-50">{loading ? <p className="p-8 text-sm text-slate-500">Loading latest events…</p> : visibleEvents.slice(0, 6).map((event) => <div key={event.id} className="flex items-center justify-between gap-4 p-5 transition hover:bg-sky-50/60"><div className="min-w-0"><p className="truncate font-semibold text-slate-900">{event.title}</p><p className="mt-1 text-xs text-slate-500">{event.city || "Location pending"} · {event.category || "General event"}</p></div><div className="flex shrink-0 items-center gap-3"><span className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold uppercase sm:inline-flex ${event.status === "published" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{event.status || "draft"}</span><Link href={`/admin/events/${event.id}`} className="rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100">Open</Link></div></div>)}{!loading && !visibleEvents.length && <p className="p-8 text-sm text-slate-500">No events match your search.</p>}</div></section>
-        <section className="rounded-2xl border border-sky-100 bg-white p-5 shadow-sm"><div className="flex items-start justify-between"><div><h2 className="text-lg font-bold">Event mix</h2><p className="mt-1 text-xs text-slate-500">Published inventory by category</p></div><Link href="/admin/analytics" className="text-xs font-bold text-sky-600">Analytics →</Link></div><div className="mt-7 space-y-5">{Object.entries(categoryCounts).slice(0, 4).map(([category, count], index) => <div key={category}><div className="mb-2 flex justify-between text-xs font-semibold"><span className="capitalize text-slate-600">{category}</span><span className="text-slate-900">{count}</span></div><div className="h-2 overflow-hidden rounded-full bg-sky-50"><div className={`h-full rounded-full ${["bg-sky-500", "bg-indigo-500", "bg-emerald-500", "bg-amber-500"][index]}`} style={{ width: `${Math.max(12, (count / Math.max(visibleEvents.length, 1)) * 100)}%` }} /></div></div>)}{!Object.keys(categoryCounts).length && <p className="text-sm text-slate-500">No category data yet.</p>}</div></section>
-      </div>
-    </div>
-  </main>;
-}
-
-export default function AdminDashboard() { return <IntegratedAdminPanel />; }

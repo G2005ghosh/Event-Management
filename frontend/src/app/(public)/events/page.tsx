@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { fetchEvents } from "@/lib/api";
 import EventCard from "@/components/events/EventCard";
 import { useSearchParams } from "next/navigation";
@@ -13,7 +13,7 @@ const CATEGORIES = [
   { value: "b2b", label: "B2B" },
 ];
 
-export default function EventsPage() {
+function EventsPageContent() {
   const searchParams = useSearchParams();
   const [events, setEvents] = useState<any[]>([]);
   const [category, setCategory] = useState(searchParams.get("category") || "");
@@ -113,5 +113,13 @@ export default function EventsPage() {
         )}
       </main>
     </div>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 p-8 text-center text-slate-400">Loading events...</div>}>
+      <EventsPageContent />
+    </Suspense>
   );
 }

@@ -54,8 +54,22 @@ export class EventsService {
   }
 
   async create(userId: string, data: any) {
-    const organizer = await this.prisma.organizerProfile.findUnique({ where: { userId } });
-    if (!organizer) throw new ForbiddenException("Only organizers can create events");
+    let organizer = await this.prisma.organizerProfile.findUnique({ where: { userId } });
+    if (!organizer) {
+      const user = await this.prisma.user.findUnique({ where: { id: userId } });
+      if (user?.role === "admin") {
+        organizer = await this.prisma.organizerProfile.create({
+          data: {
+            userId,
+            companyName: "Gatherly Administration",
+            verified: true,
+            status: "approved",
+          },
+        });
+      } else {
+        throw new ForbiddenException("Only organizers can create events");
+      }
+    }
     const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
     const { ticketTiers, ...eventData } = data;
     const event = await this.prisma.event.create({

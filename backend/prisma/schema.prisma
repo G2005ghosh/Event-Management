@@ -8,17 +8,20 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   name         String
-  email        String   @unique
+  email        String    @unique
   passwordHash String
   phone        String?
-  role         String   @default("attendee")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         String    @default("attendee")
+  isSuspended  Boolean   @default(false)
+  lastActiveAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   organizer     OrganizerProfile?
   registrations Registration[]
+  auditLogs     AdminAuditLog[]
 
   @@map("users")
 }
@@ -28,11 +31,13 @@ model OrganizerProfile {
   userId          String   @unique
   companyName     String
   verified        Boolean  @default(false)
+  status          String   @default("pending")
   payoutAccountId String?
   createdAt       DateTime @default(now())
 
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  events Event[]
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events  Event[]
+  payouts Payout[]
 
   @@map("organizer_profiles")
 }
@@ -75,7 +80,7 @@ model TicketTier {
   name          String
   description   String?
   price         Float     @default(0.0)
-  currency      String    @default("USD")
+  currency      String    @default("INR")
   quantityTotal Int       @default(100)
   quantitySold  Int       @default(0)
   saleStart     DateTime?
@@ -109,7 +114,7 @@ model Payment {
   id                String   @id @default(uuid())
   registrationId    String   @unique
   amount            Float
-  currency          String   @default("USD")
+  currency          String   @default("INR")
   provider          String   @default("stripe")
   providerPaymentId String   @default("manual")
   status            String   @default("succeeded")
@@ -178,4 +183,35 @@ model Sponsor {
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 
   @@map("sponsors")
+}
+
+model Payout {
+  id           String    @id @default(uuid())
+  reference    String?   @unique
+  organizerId  String
+  amount       Float
+  currency     String    @default("INR")
+  method       String    @default("Bank transfer")
+  period       String?
+  status       String    @default("pending")
+  notes        String?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  organizer    OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@map("payouts")
+}
+
+model AdminAuditLog {
+  id        String   @id @default(uuid())
+  adminId   String
+  action    String
+  targetId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  admin     User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@map("admin_audit_logs")
 }
