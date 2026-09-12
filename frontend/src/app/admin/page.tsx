@@ -944,6 +944,7 @@ function EventsTab() {
             {/* Header Cover Background */}
             <div className="h-40 relative bg-slate-100">
               {selectedEvent?.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img src={selectedEvent.imageUrl} className="w-full h-full object-cover opacity-90" alt="Event cover" />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-emerald-400 to-teal-600 opacity-90"></div>
@@ -1017,7 +1018,6 @@ function PayoutsTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all");
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [reviewPayout, setReviewPayout] = useState<PayoutRow | null>(null);
 
   const processPayout = async (id: string) => {
@@ -1436,9 +1436,9 @@ function AdminPageInner() {
   useEffect(() => {
     const urlTab = searchParams.get("tab") as Tab | null;
     if (urlTab && TABS.includes(urlTab) && urlTab !== tab) {
-      setTab(urlTab);
+      setTimeout(() => setTab(urlTab), 0);
     }
-  }, [searchParams]); // eslint-disable-line
+  }, [searchParams, tab]);
 
   // Write tab to both URL and localStorage on every change
   const changeTab = (t: Tab) => {
@@ -1471,8 +1471,7 @@ function AdminPageInner() {
     setTimeout(() => {
       setAdminName(u.name ?? "Admin");
     }, 0);
-
-  }, [router]);
+  }, [router, tab]);
 
   const signOut = () => {
     sessionStorage.clear();
@@ -1484,20 +1483,20 @@ function AdminPageInner() {
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-slate-900 border-b border-slate-800 shadow-lg">
+      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
         <div className="mx-auto max-w-7xl px-6 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-sm shadow">G</div>
-            <span className="font-black text-white text-lg">Gather<span className="text-blue-400">ly</span></span>
-            <span className="ml-2 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black text-white uppercase tracking-wider">Admin</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-black text-sm shadow-md shadow-blue-500/20">G</div>
+            <span className="font-black text-slate-900 text-lg">Gather<span className="text-blue-600">ly</span></span>
+            <span className="ml-2 rounded-full bg-red-100 px-2.5 py-0.5 text-[10px] font-black text-red-600 uppercase tracking-wider">Admin</span>
           </div>
           <div className="flex items-center gap-3">
-            <p className="hidden sm:block text-sm text-slate-400">Signed in as <span className="font-semibold text-white">{adminName}</span></p>
+            <p className="hidden sm:block text-sm text-slate-500">Signed in as <span className="font-semibold text-slate-900">{adminName}</span></p>
             {/* Refresh Button */}
             <button
               onClick={handleRefresh}
               title="Refresh current tab"
-              className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+              className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:bg-white hover:text-blue-600 hover:border-blue-200 hover:shadow-sm transition-all"
             >
               <svg
                 className={`w-4 h-4 transition-transform duration-700 ${spinning ? "rotate-[360deg]" : ""}`}
@@ -1506,7 +1505,7 @@ function AdminPageInner() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
-            <button onClick={signOut} className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition">
+            <button onClick={signOut} className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all">
               Sign Out
             </button>
           </div>
@@ -1529,7 +1528,7 @@ function AdminPageInner() {
           </div>
           {/* Inline refresh hint */}
           <span className="hidden sm:block text-xs text-slate-400 font-medium shrink-0 ml-4">
-            Last refreshed: <span className="font-semibold text-slate-600">{lastRefreshed}</span>
+            Last refreshed: <span suppressHydrationWarning className="font-semibold text-slate-600">{lastRefreshed}</span>
           </span>
         </div>
       </div>
