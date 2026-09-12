@@ -477,85 +477,106 @@ function UsersTab() {
 
       {/* User Details Modal */}
       {selectedUserId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
-            {/* Header Cover Background */}
-            <div className="h-32 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
-
-            {/* Close Button floating over cover */}
-            <button onClick={() => setSelectedUserId(null)} className="absolute top-4 right-4 text-white hover:text-white bg-black/20 hover:bg-black/30 p-2 rounded-full backdrop-blur-md transition z-10">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
-            </button>
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10 animate-in fade-in zoom-in-95 duration-200">
             {loadingUser ? (
               <div className="p-12 text-center text-slate-500 font-semibold">Loading user details...</div>
             ) : selectedUser ? (
-              <div className="px-8 pb-8">
-                {/* Profile Avatar and Actions */}
-                <div className="flex justify-between items-end -mt-12 mb-6">
-                  <div className={`w-24 h-24 rounded-full border-4 border-white flex items-center justify-center text-4xl font-black shrink-0 shadow-md ${selectedUser.isSuspended ? 'bg-slate-200 text-slate-500' : 'bg-blue-100 text-blue-700'}`}>
-                    {selectedUser.name ? selectedUser.name[0].toUpperCase() : "U"}
-                  </div>
-                  <button
-                    onClick={() => {
-                      toggleSuspend(selectedUser.id, selectedUser.isSuspended, selectedUser.name);
-                      setSelectedUser({ ...selectedUser, isSuspended: !selectedUser.isSuspended });
-                    }}
-                    className={`mb-2 px-5 py-2 rounded-xl text-sm font-bold shadow-sm transition ${
-                      selectedUser.isSuspended
-                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                        : "bg-[#fde68a] text-amber-900 hover:bg-[#fcd34d]"
-                    }`}
-                  >
-                    {selectedUser.isSuspended ? "Unsuspend User" : "Suspend User"}
+              <>
+                {/* Gradient Header */}
+                <div className={`relative h-36 ${
+                  selectedUser.isSuspended ? "bg-gradient-to-br from-red-500 to-rose-600"
+                  : "bg-gradient-to-br from-blue-500 to-indigo-600"
+                }`}>
+                  <button onClick={() => setSelectedUserId(null)} className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition z-20">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
-                </div>
 
-                {/* Name and Role */}
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-2xl font-black text-slate-900">{selectedUser.name}</h2>
-                    {selectedUser.isSuspended && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                        Suspended
-                      </span>
-                    )}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-8 z-10 pointer-events-none">
+                    <p className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">User Profile</p>
+                    <p className="text-3xl font-black text-white drop-shadow-sm text-center truncate w-full">{selectedUser.name}</p>
                   </div>
-                  <p className="text-slate-500 font-medium">{selectedUser.email}</p>
-                  <span className="inline-block mt-3 px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded-md">
-                    Role: {selectedUser.role}
-                  </span>
+
+                  <div className="absolute bottom-4 left-5">
+                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-sm bg-white/20 text-white`}>
+                      {selectedUser.isSuspended ? "🔴 Suspended" : "🟢 Active"}
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-4 right-5">
+                    <span className="px-3 py-1 rounded-full text-[10px] font-black bg-white/20 text-white tracking-wider">
+                      ROLE: {selectedUser.role}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Stats & Details Grid */}
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">Activity Stats</h3>
-                    <div>
-                      <p className="text-xs text-slate-500 font-semibold mb-1">Event Registrations</p>
-                      <p className="font-black text-2xl text-slate-900">{selectedUser._count?.registrations || 0}</p>
+                {/* Body */}
+                <div className="p-6 space-y-5">
+                  <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-black text-lg shrink-0">
+                      {selectedUser.name ? selectedUser.name[0].toUpperCase() : "U"}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-black text-slate-900 truncate">{selectedUser.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{selectedUser.email}</p>
                     </div>
                   </div>
 
-                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">Account Details</h3>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Phone</p>
-                        <p className="font-medium text-slate-900 text-sm">{selectedUser.phone || "Not provided"}</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Phone</p>
                       </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Joined</p>
-                        <p className="font-medium text-slate-900 text-sm">{new Date(selectedUser.createdAt).toLocaleString("en-IN")}</p>
+                      <p className="font-bold text-slate-900 text-sm truncate">{selectedUser.phone || "N/A"}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Registrations</p>
                       </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Last Active</p>
-                        <p className="font-medium text-slate-900 text-sm">{selectedUser.lastActiveAt ? new Date(selectedUser.lastActiveAt).toLocaleString("en-IN") : "Unknown"}</p>
+                      <p className="font-bold text-slate-900 text-sm">{selectedUser._count?.registrations || 0}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Joined</p>
                       </div>
+                      <p className="font-bold text-slate-900 text-sm">{new Date(selectedUser.createdAt).toLocaleDateString("en-IN")}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Last Active</p>
+                      </div>
+                      <p className="font-bold text-slate-900 text-sm">{selectedUser.lastActiveAt ? new Date(selectedUser.lastActiveAt).toLocaleDateString("en-IN") : "Unknown"}</p>
                     </div>
                   </div>
+
+                  <div className="pt-2 border-t border-slate-100">
+                    <button
+                      onClick={() => {
+                        toggleSuspend(selectedUser.id, selectedUser.isSuspended, selectedUser.name);
+                        setSelectedUser({ ...selectedUser, isSuspended: !selectedUser.isSuspended });
+                      }}
+                      className={`w-full py-3 rounded-xl text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 ${
+                        selectedUser.isSuspended
+                          ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-200"
+                          : "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"
+                      }`}
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {selectedUser.isSuspended ? (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                        ) : (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        )}
+                      </svg>
+                      {selectedUser.isSuspended ? "Unsuspend Account" : "Suspend Account"}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </>
             ) : (
               <div className="p-12 text-center text-red-500">Error loading details.</div>
             )}
@@ -939,71 +960,90 @@ function EventsTab() {
 
       {/* Event Details Modal */}
       {selectedEventId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
-            {/* Header Cover Background */}
-            <div className="h-40 relative bg-slate-100">
-              {selectedEvent?.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={selectedEvent.imageUrl} className="w-full h-full object-cover opacity-90" alt="Event cover" />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-emerald-400 to-teal-600 opacity-90"></div>
-              )}
-              {/* Close Button floating over cover */}
-              <button onClick={() => setSelectedEventId(null)} className="absolute top-4 right-4 text-white hover:text-white bg-black/20 hover:bg-black/40 p-2 rounded-full backdrop-blur-md transition z-10">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10 animate-in fade-in zoom-in-95 duration-200">
             {loadingEvent ? (
               <div className="p-12 text-center text-slate-500 font-semibold">Loading event details...</div>
             ) : selectedEvent ? (
-              <div className="p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm ${selectedEvent.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
-                    {selectedEvent.status || "Unknown"}
-                  </span>
-                  <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm">
-                    {selectedEvent.category || "General"}
-                  </span>
-                </div>
-                
-                <h2 className="text-3xl font-black text-slate-900 mb-2">{selectedEvent.title}</h2>
-                <p className="text-slate-500 font-medium text-sm flex items-center gap-1.5">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                  Organized by: <span className="font-bold text-slate-700">{selectedEvent.organizer?.companyName || selectedEvent.organizer?.user?.name || "Unknown"}</span>
-                </p>
+              <>
+                {/* Header Cover Background */}
+                <div className="relative h-36 bg-slate-100">
+                  {selectedEvent?.imageUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={selectedEvent.imageUrl} className="w-full h-full object-cover opacity-60" alt="Event cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10"></div>
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-700 opacity-90"></div>
+                  )}
+                  {/* Close Button */}
+                  <button onClick={() => setSelectedEventId(null)} className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full backdrop-blur-md transition z-20">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                  </button>
 
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4">Date & Time</h3>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Starts</p>
-                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.startDate ? new Date(selectedEvent.startDate).toLocaleString("en-IN") : "TBD"}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Ends</p>
-                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.endDate ? new Date(selectedEvent.endDate).toLocaleString("en-IN") : "TBD"}</p>
-                      </div>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center px-8 z-10 pointer-events-none">
+                    <p className="text-white/80 text-xs font-bold uppercase tracking-widest mb-1 shadow-black drop-shadow-md">Event Details</p>
+                    <p className="text-3xl font-black text-white drop-shadow-md text-center truncate w-full">{selectedEvent.title}</p>
+                  </div>
+
+                  <div className="absolute bottom-4 left-5 z-10">
+                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-sm shadow-md ${selectedEvent.status === "published" ? "bg-emerald-500/80 text-white" : "bg-white/20 text-white"}`}>
+                      {selectedEvent.status === "published" ? "🟢 Published" : `🟡 ${selectedEvent.status || "Draft"}`}
+                    </span>
+                  </div>
+
+                  <div className="absolute bottom-4 right-5 z-10">
+                    <span className="px-3 py-1 rounded-full text-[10px] font-black bg-white/20 text-white tracking-wider backdrop-blur-sm shadow-md">
+                      {selectedEvent.category || "General"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Body */}
+                <div className="p-6 space-y-5">
+                  <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="w-11 h-11 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-black text-lg shrink-0">
+                      {(selectedEvent.organizer?.companyName || selectedEvent.organizer?.user?.name || "E")[0].toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-black text-slate-900 truncate">{selectedEvent.organizer?.companyName || selectedEvent.organizer?.user?.name || "Unknown Organizer"}</p>
+                      <p className="text-xs text-slate-500 truncate">Event Organizer</p>
                     </div>
                   </div>
 
-                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4">Location</h3>
-                    <div className="space-y-4">
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">City</p>
-                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.city || "Online / TBD"}</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Starts</p>
                       </div>
-                      <div>
-                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Venue</p>
-                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.venue || "TBD"}</p>
+                      <p className="font-bold text-slate-900 text-sm">{selectedEvent.startDate ? new Date(selectedEvent.startDate).toLocaleDateString("en-IN") : "TBD"}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Ends</p>
                       </div>
+                      <p className="font-bold text-slate-900 text-sm">{selectedEvent.endDate ? new Date(selectedEvent.endDate).toLocaleDateString("en-IN") : "TBD"}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">City</p>
+                      </div>
+                      <p className="font-bold text-slate-900 text-sm truncate">{selectedEvent.city || "Online"}</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Venue</p>
+                      </div>
+                      <p className="font-bold text-slate-900 text-sm truncate">{selectedEvent.venue || "TBD"}</p>
                     </div>
                   </div>
                 </div>
-              </div>
+              </>
             ) : (
               <div className="p-12 text-center text-red-500">Error loading details.</div>
             )}
@@ -1234,12 +1274,12 @@ function PayoutsTab() {
               : "bg-gradient-to-br from-violet-500 to-purple-700"
             }`}>
               {/* Close */}
-              <button onClick={() => setReviewPayout(null)} className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition">
+              <button onClick={() => setReviewPayout(null)} className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition z-20">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
 
               {/* Amount Hero */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
                 <p className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">Payout Amount</p>
                 <p className="text-4xl font-black text-white drop-shadow-sm">₹{reviewPayout.amount.toLocaleString("en-IN")}</p>
               </div>
@@ -1416,29 +1456,36 @@ function AdminPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Resolve initial tab: URL param → localStorage → default "Dashboard"
-  const getInitialTab = (): Tab => {
-    if (typeof window === "undefined") return "Dashboard";
-    const urlTab = new URLSearchParams(window.location.search).get("tab") as Tab | null;
-    if (urlTab && TABS.includes(urlTab)) return urlTab;
-    const saved = localStorage.getItem("admin_active_tab") as Tab | null;
-    if (saved && TABS.includes(saved)) return saved;
-    return "Dashboard";
-  };
+  const urlTab = searchParams.get("tab") as Tab | null;
+  const initialTab = (urlTab && TABS.includes(urlTab)) ? urlTab : "Dashboard";
 
-  const [tab, setTab] = useState<Tab>(getInitialTab);
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [adminName, setAdminName] = useState("Admin");
   const [refreshKey, setRefreshKey] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState(() => new Date().toLocaleTimeString("en-IN"));
 
+  // Check localStorage ONLY on mount (after hydration) to avoid mismatch
+  useEffect(() => {
+    if (!urlTab) {
+      const saved = localStorage.getItem("admin_active_tab") as Tab | null;
+      if (saved && TABS.includes(saved) && saved !== "Dashboard") {
+        setTimeout(() => {
+          setTab(saved);
+          const currentUrl = new URL(window.location.href);
+          currentUrl.searchParams.set("tab", saved);
+          window.history.replaceState(null, "", currentUrl.toString());
+        }, 0);
+      }
+    }
+  }, []); // eslint-disable-line
+
   // Sync from URL whenever searchParams changes (handles back/forward navigation)
   useEffect(() => {
-    const urlTab = searchParams.get("tab") as Tab | null;
     if (urlTab && TABS.includes(urlTab) && urlTab !== tab) {
       setTimeout(() => setTab(urlTab), 0);
     }
-  }, [searchParams, tab]);
+  }, [searchParams, tab, urlTab]);
 
   // Write tab to both URL and localStorage on every change
   const changeTab = (t: Tab) => {
