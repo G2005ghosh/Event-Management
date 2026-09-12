@@ -40,12 +40,12 @@ export class AdminController {
     @Param("id") id: string,
     @Body() body: { role?: string; name?: string; isSuspended?: boolean },
   ) {
-    return this.adminService.updateUser(req.user.userId, id, body);
+    return this.adminService.updateUser(req.user.id, id, body);
   }
 
   @Delete("users/:id")
   deleteUser(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.deleteUser(req.user.userId, id);
+    return this.adminService.deleteUser(req.user.id, id);
   }
 
   /* ── Organizers ── */
@@ -56,17 +56,17 @@ export class AdminController {
 
   @Post("organizers/invite")
   inviteOrganizer(@Request() req: any, @Body() body: { name: string; email: string; companyName?: string }) {
-    return this.adminService.inviteOrganizer(req.user.userId, body);
+    return this.adminService.inviteOrganizer(req.user.id, body);
   }
 
   @Put("organizers/:id/approve")
   approveOrganizer(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.updateOrganizerStatus(req.user.userId, id, "approved");
+    return this.adminService.updateOrganizerStatus(req.user.id, id, "approved");
   }
 
   @Put("organizers/:id/reject")
   rejectOrganizer(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.updateOrganizerStatus(req.user.userId, id, "rejected");
+    return this.adminService.updateOrganizerStatus(req.user.id, id, "rejected");
   }
 
   /* ── Events ── */
@@ -81,22 +81,22 @@ export class AdminController {
 
   @Post("events")
   createEvent(@Request() req: any, @Body() body: any) {
-    return this.adminService.adminCreateEvent(req.user.userId, body);
+    return this.adminService.adminCreateEvent(req.user.id, body);
   }
 
   @Put("events/:id")
   updateEvent(@Request() req: any, @Param("id") id: string, @Body() body: Record<string, unknown>) {
-    return this.adminService.adminUpdateEvent(req.user.userId, id, body);
+    return this.adminService.adminUpdateEvent(req.user.id, id, body);
   }
 
   @Put("events/:id/publish")
   publishEvent(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.adminPublishEvent(req.user.userId, id);
+    return this.adminService.adminPublishEvent(req.user.id, id);
   }
 
   @Delete("events/:id")
   deleteEvent(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.adminDeleteEvent(req.user.userId, id);
+    return this.adminService.adminDeleteEvent(req.user.id, id);
   }
 
   /* ── Payouts ── */
@@ -110,12 +110,12 @@ export class AdminController {
     @Request() req: any,
     @Body() body: { organizerId: string; amount: number },
   ) {
-    return this.adminService.createPayout(req.user.userId, body.organizerId, body.amount);
+    return this.adminService.createPayout(req.user.id, body.organizerId, body.amount);
   }
 
   @Put("payouts/:id/process")
   processPayout(@Request() req: any, @Param("id") id: string) {
-    return this.adminService.processPayout(req.user.userId, id);
+    return this.adminService.processPayout(req.user.id, id);
   }
 
   /* ── Audit Logs ── */

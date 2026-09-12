@@ -33,7 +33,7 @@ interface OrgRow {
   attendeesCount?: number;
 }
 interface EventRow { id: string; title: string; status: string; category: string; createdAt: string; organizer: { user: { name: string } }; _count: { registrations: number } }
-interface PayoutRow { id: string; amount: number; currency: string; status: string; createdAt: string; organizer: { user: { name: string; email: string } } }
+interface PayoutRow { id: string; reference?: string; amount: number; currency: string; method: string; period?: string; status: string; createdAt: string; completedAt?: string | null; organizer: { companyName: string; user: { name: string; email: string } } }
 interface AuditRow  { id: string; action: string; targetId: string | null; details: string | null; createdAt: string; admin: { name: string; email: string } }
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
@@ -55,7 +55,7 @@ function useAdminFetch<T>(path: string, deps: unknown[] = []) {
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to fetch");
     } finally { setLoading(false); }
-  }, [path]); // eslint-disable-line
+  }, [path]); //eslint disable line
 
   useEffect(() => { load(); }, [load, ...deps]); // eslint-disable-line
   return { data, loading, error, refetch: load };
@@ -285,6 +285,7 @@ function UsersTab() {
   const [query, setQuery] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<{ data: UserRow[]; total: number }>(`admin/users?search=${query}`);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [loadingUser, setLoadingUser] = useState(false);
 
@@ -300,7 +301,7 @@ function UsersTab() {
       if (!res.ok) throw new Error("Failed to load");
       const user = await res.json();
       setSelectedUser(user);
-    } catch (e) {
+    } catch {
       toast.error("Failed to load user details");
       setSelectedUserId(null);
     } finally {
@@ -477,76 +478,79 @@ function UsersTab() {
       {/* User Details Modal */}
       {selectedUserId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden relative animate-in fade-in zoom-in-95 duration-200">
-            {/* Close Button */}
-            <button onClick={() => setSelectedUserId(null)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-2 rounded-xl hover:bg-slate-100 transition">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+          <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
+            {/* Header Cover Background */}
+            <div className="h-32 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+
+            {/* Close Button floating over cover */}
+            <button onClick={() => setSelectedUserId(null)} className="absolute top-4 right-4 text-white hover:text-white bg-black/20 hover:bg-black/30 p-2 rounded-full backdrop-blur-md transition z-10">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
 
             {loadingUser ? (
               <div className="p-12 text-center text-slate-500 font-semibold">Loading user details...</div>
             ) : selectedUser ? (
-              <div>
-                <div className="p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-                  <div className="flex items-center gap-5">
-                    <div className={`w-20 h-20 rounded-full flex items-center justify-center text-3xl font-black shrink-0 ${selectedUser.isSuspended ? 'bg-slate-200 text-slate-500' : 'bg-blue-100 text-blue-700'}`}>
-                      {selectedUser.name ? selectedUser.name[0].toUpperCase() : "U"}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-3">
-                        <h2 className="text-2xl font-black text-slate-900">{selectedUser.name}</h2>
-                        {selectedUser.isSuspended && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                            Suspended
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-slate-500 mt-1">{selectedUser.email}</p>
-                      <p className="text-xs font-bold text-slate-400 mt-2 uppercase tracking-wider">
-                        Role: <span className="text-slate-700">{selectedUser.role}</span>
-                      </p>
-                    </div>
+              <div className="px-8 pb-8">
+                {/* Profile Avatar and Actions */}
+                <div className="flex justify-between items-end -mt-12 mb-6">
+                  <div className={`w-24 h-24 rounded-full border-4 border-white flex items-center justify-center text-4xl font-black shrink-0 shadow-md ${selectedUser.isSuspended ? 'bg-slate-200 text-slate-500' : 'bg-blue-100 text-blue-700'}`}>
+                    {selectedUser.name ? selectedUser.name[0].toUpperCase() : "U"}
                   </div>
-                  <div>
-                    <button
-                      onClick={() => {
-                        toggleSuspend(selectedUser.id, selectedUser.isSuspended, selectedUser.name);
-                        setSelectedUser({ ...selectedUser, isSuspended: !selectedUser.isSuspended });
-                      }}
-                      className={`px-5 py-2.5 rounded-xl text-sm font-bold transition shadow-sm ${
-                        selectedUser.isSuspended
-                          ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                          : "bg-[#fde68a] text-amber-900 hover:bg-[#fcd34d]"
-                      }`}
-                    >
-                      {selectedUser.isSuspended ? "Unsuspend User" : "Suspend User"}
-                    </button>
-                  </div>
+                  <button
+                    onClick={() => {
+                      toggleSuspend(selectedUser.id, selectedUser.isSuspended, selectedUser.name);
+                      setSelectedUser({ ...selectedUser, isSuspended: !selectedUser.isSuspended });
+                    }}
+                    className={`mb-2 px-5 py-2 rounded-xl text-sm font-bold shadow-sm transition ${
+                      selectedUser.isSuspended
+                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                        : "bg-[#fde68a] text-amber-900 hover:bg-[#fcd34d]"
+                    }`}
+                  >
+                    {selectedUser.isSuspended ? "Unsuspend User" : "Suspend User"}
+                  </button>
                 </div>
 
-                <div className="p-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Activity Stats</h3>
-                    <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-slate-100 shadow-sm">
-                      <span className="font-semibold text-slate-600">Event Registrations</span>
-                      <span className="font-black text-xl text-slate-900">{selectedUser._count?.registrations || 0}</span>
+                {/* Name and Role */}
+                <div>
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-2xl font-black text-slate-900">{selectedUser.name}</h2>
+                    {selectedUser.isSuspended && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                        Suspended
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-slate-500 font-medium">{selectedUser.email}</p>
+                  <span className="inline-block mt-3 px-3 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded-md">
+                    Role: {selectedUser.role}
+                  </span>
+                </div>
+
+                {/* Stats & Details Grid */}
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">Activity Stats</h3>
+                    <div>
+                      <p className="text-xs text-slate-500 font-semibold mb-1">Event Registrations</p>
+                      <p className="font-black text-2xl text-slate-900">{selectedUser._count?.registrations || 0}</p>
                     </div>
                   </div>
 
-                  <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Account Details</h3>
-                    <div className="space-y-4">
+                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-3">Account Details</h3>
+                    <div className="space-y-3">
                       <div>
-                        <p className="text-xs text-slate-500 font-semibold mb-1">Phone Number</p>
-                        <p className="font-medium text-slate-900">{selectedUser.phone || "Not provided"}</p>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Phone</p>
+                        <p className="font-medium text-slate-900 text-sm">{selectedUser.phone || "Not provided"}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 font-semibold mb-1">Joined Date</p>
-                        <p className="font-medium text-slate-900">{new Date(selectedUser.createdAt).toLocaleString("en-IN")}</p>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Joined</p>
+                        <p className="font-medium text-slate-900 text-sm">{new Date(selectedUser.createdAt).toLocaleString("en-IN")}</p>
                       </div>
                       <div>
-                        <p className="text-xs text-slate-500 font-semibold mb-1">Last Activity</p>
-                        <p className="font-medium text-slate-900">{selectedUser.lastActiveAt ? new Date(selectedUser.lastActiveAt).toLocaleString("en-IN") : "Unknown"}</p>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Last Active</p>
+                        <p className="font-medium text-slate-900 text-sm">{selectedUser.lastActiveAt ? new Date(selectedUser.lastActiveAt).toLocaleString("en-IN") : "Unknown"}</p>
                       </div>
                     </div>
                   </div>
@@ -822,6 +826,27 @@ function OrganizersTab() {
 function EventsTab() {
   const [filter, setFilter] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<{ data: EventRow[]; total: number }>(`admin/events?status=${filter}`, [filter]);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
+  const [loadingEvent, setLoadingEvent] = useState(false);
+
+  const openEventModal = async (id: string) => {
+    setSelectedEventId(id);
+    setSelectedEvent(null);
+    setLoadingEvent(true);
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/events/${id}`);
+      if (!res.ok) throw new Error("Failed to load");
+      const eventData = await res.json();
+      setSelectedEvent(eventData);
+    } catch {
+      toast.error("Failed to load event details");
+      setSelectedEventId(null);
+    } finally {
+      setLoadingEvent(false);
+    }
+  };
 
   const toggle = async (id: string, status: string) => {
     const t = toast.loading("Updating...");
@@ -896,13 +921,13 @@ function EventsTab() {
                           className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition">
                           Delete
                         </button>
-                        <Link
-                          href={`/admin/events/${ev.id}`}
+                        <button
+                          onClick={() => openEventModal(ev.id)}
                           className="rounded-xl bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1"
                         >
                           <span>View</span>
                           <span>→</span>
-                        </Link>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -910,6 +935,79 @@ function EventsTab() {
               </div>
           }
         </>
+      )}
+
+      {/* Event Details Modal */}
+      {selectedEventId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden relative animate-in fade-in zoom-in-95 duration-200 border border-slate-100">
+            {/* Header Cover Background */}
+            <div className="h-40 relative bg-slate-100">
+              {selectedEvent?.imageUrl ? (
+                <img src={selectedEvent.imageUrl} className="w-full h-full object-cover opacity-90" alt="Event cover" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-emerald-400 to-teal-600 opacity-90"></div>
+              )}
+              {/* Close Button floating over cover */}
+              <button onClick={() => setSelectedEventId(null)} className="absolute top-4 right-4 text-white hover:text-white bg-black/20 hover:bg-black/40 p-2 rounded-full backdrop-blur-md transition z-10">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+
+            {loadingEvent ? (
+              <div className="p-12 text-center text-slate-500 font-semibold">Loading event details...</div>
+            ) : selectedEvent ? (
+              <div className="p-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm ${selectedEvent.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                    {selectedEvent.status || "Unknown"}
+                  </span>
+                  <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                    {selectedEvent.category || "General"}
+                  </span>
+                </div>
+                
+                <h2 className="text-3xl font-black text-slate-900 mb-2">{selectedEvent.title}</h2>
+                <p className="text-slate-500 font-medium text-sm flex items-center gap-1.5">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                  Organized by: <span className="font-bold text-slate-700">{selectedEvent.organizer?.companyName || selectedEvent.organizer?.user?.name || "Unknown"}</span>
+                </p>
+
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4">Date & Time</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Starts</p>
+                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.startDate ? new Date(selectedEvent.startDate).toLocaleString("en-IN") : "TBD"}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Ends</p>
+                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.endDate ? new Date(selectedEvent.endDate).toLocaleString("en-IN") : "TBD"}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-4">Location</h3>
+                    <div className="space-y-4">
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">City</p>
+                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.city || "Online / TBD"}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Venue</p>
+                        <p className="font-bold text-slate-900 text-sm">{selectedEvent.venue || "TBD"}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="p-12 text-center text-red-500">Error loading details.</div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );
@@ -920,7 +1018,7 @@ function PayoutsTab() {
   const [search, setSearch] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all");
 
-  const process = async (id: string) => {
+  const processPayout = async (id: string) => {
     const t = toast.loading("Processing payout...");
     try {
       await adminAction("PUT", `admin/payouts/${id}/process`);
@@ -929,14 +1027,10 @@ function PayoutsTab() {
     } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
   };
 
-  const exportReport = () => {
-    toast.success("Exporting report...");
-  };
-
   const allPayouts = data || [];
   const pendingAmount = allPayouts.filter(p => p.status === "pending").reduce((sum, p) => sum + p.amount, 0);
   const paidAmount = allPayouts.filter(p => p.status === "completed").reduce((sum, p) => sum + p.amount, 0);
-  const processingAmount = 1250; // Mock value as per mockup if data doesn't provide processing state
+  const processingAmount = allPayouts.filter(p => p.status === "processing").reduce((sum, p) => sum + p.amount, 0);
 
   let filteredData = allPayouts;
   if (filter !== "all") {
@@ -944,11 +1038,36 @@ function PayoutsTab() {
   }
   if (search) {
     const q = search.toLowerCase();
-    filteredData = filteredData.filter(p => 
-      p.organizer.user.name.toLowerCase().includes(q) || 
-      p.id.toLowerCase().includes(q)
+    filteredData = filteredData.filter(p =>
+      p.organizer.user.name.toLowerCase().includes(q) ||
+      (p.organizer.companyName || "").toLowerCase().includes(q) ||
+      (p.reference || p.id).toLowerCase().includes(q)
     );
   }
+
+  const exportCSV = () => {
+    if (!allPayouts.length) { toast.error("No data to export"); return; }
+    const rows = [
+      ["Reference", "Organizer", "Company", "Amount (INR)", "Method", "Period", "Status", "Date"],
+      ...allPayouts.map(p => [
+        p.reference || p.id.substring(0, 8).toUpperCase(),
+        p.organizer.user.name,
+        p.organizer.companyName || "",
+        p.amount.toString(),
+        p.method || "Bank transfer",
+        p.period || "",
+        p.status,
+        new Date(p.createdAt).toLocaleDateString("en-IN"),
+      ])
+    ];
+    const csv = rows.map(r => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "payouts_report.csv"; a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Report exported!");
+  };
 
   return (
     <div className="space-y-6">
@@ -958,19 +1077,19 @@ function PayoutsTab() {
           <h2 className="text-xl font-black text-slate-900">Settlement Queue</h2>
           <p className="text-sm text-slate-500">Manage organizer payouts and platform revenue</p>
         </div>
-        <button onClick={exportReport} className="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+        <button onClick={exportCSV} className="flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
           <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          Export report
+          Export CSV
         </button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard label="Pending Payouts" value={`Rs. ${pendingAmount.toLocaleString("en-IN")}`} sub="Requires action" color="border-amber-500" />
-        <KpiCard label="Processing" value={`Rs. ${processingAmount.toLocaleString("en-IN")}`} sub="Bank transfers in progress" color="border-blue-500" />
-        <KpiCard label="Paid this month" value={`Rs. ${paidAmount.toLocaleString("en-IN")}`} sub="Successfully settled" color="border-emerald-500" />
+        <KpiCard label="Pending Payouts" value={`₹${pendingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "pending").length} payouts require action`} color="border-amber-500" />
+        <KpiCard label="Processing" value={`₹${processingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "processing").length} bank transfers in progress`} color="border-blue-500" />
+        <KpiCard label="Paid this month" value={`₹${paidAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "completed").length} successfully settled`} color="border-emerald-500" />
       </div>
 
       {/* Controls: Search & Filter */}
@@ -981,7 +1100,7 @@ function PayoutsTab() {
           </svg>
           <input
             type="text"
-            placeholder="Search reference or organizer..."
+            placeholder="Search reference, organizer or company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 transition"
@@ -994,6 +1113,7 @@ function PayoutsTab() {
         >
           <option value="all">All Status</option>
           <option value="pending">Pending</option>
+          <option value="processing">Processing</option>
           <option value="completed">Completed</option>
         </select>
       </div>
@@ -1002,7 +1122,7 @@ function PayoutsTab() {
       {loading && <div className="space-y-3">{Array(3).fill(0).map((_, i) => <Skeleton key={i} h="h-16" />)}</div>}
       {error && <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-700 text-sm">Error: {error}</div>}
 
-      {/* Data Table / List */}
+      {/* Data Table */}
       {!loading && !error && data && (
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           {filteredData.length === 0 ? (
@@ -1010,28 +1130,38 @@ function PayoutsTab() {
           ) : (
             <div className="divide-y divide-slate-100">
               {/* Header Row */}
-              <div className="hidden sm:grid grid-cols-5 gap-4 p-4 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-400">
+              <div className="hidden sm:grid grid-cols-6 gap-4 p-4 border-b border-slate-100 text-xs font-bold uppercase tracking-wider text-slate-400">
                 <div className="col-span-2">Reference & Organizer</div>
-                <div>Amount & Method</div>
+                <div>Amount</div>
+                <div>Method & Period</div>
                 <div>Status</div>
                 <div className="text-right">Action</div>
               </div>
-              
+
               {/* Rows */}
               {filteredData.map((p) => (
-                <div key={p.id} className="grid grid-cols-1 sm:grid-cols-5 gap-4 p-4 hover:bg-slate-50 transition items-center">
+                <div key={p.id} className="grid grid-cols-1 sm:grid-cols-6 gap-4 p-4 hover:bg-slate-50 transition items-center">
                   <div className="col-span-2">
-                    <p className="font-bold text-slate-900 text-sm">{p.organizer.user.name}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">Ref: {p.id.substring(0, 8).toUpperCase()} · {new Date(p.createdAt).toLocaleDateString("en-IN")}</p>
+                    <p className="font-bold text-slate-900 text-sm">{p.organizer.companyName || p.organizer.user.name}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Ref: <span className="font-mono font-semibold text-slate-700">{p.reference || p.id.substring(0, 8).toUpperCase()}</span>
+                      {" · "}{new Date(p.createdAt).toLocaleDateString("en-IN")}
+                    </p>
                   </div>
                   <div>
-                    <p className="font-black text-slate-900 text-sm">Rs. {p.amount.toLocaleString("en-IN")}</p>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">Bank Transfer</p>
+                    <p className="font-black text-slate-900 text-sm">₹{p.amount.toLocaleString("en-IN")}</p>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{p.currency || "INR"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">{p.method || "Bank transfer"}</p>
+                    {p.period && <p className="text-[10px] text-slate-400 font-semibold mt-0.5">{p.period}</p>}
                   </div>
                   <div>
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      p.status === "completed" 
-                        ? "bg-emerald-100 text-emerald-700" 
+                      p.status === "completed"
+                        ? "bg-emerald-100 text-emerald-700"
+                        : p.status === "processing"
+                        ? "bg-blue-100 text-blue-700"
                         : "bg-amber-100 text-amber-700"
                     }`}>
                       {p.status}
@@ -1039,13 +1169,15 @@ function PayoutsTab() {
                   </div>
                   <div className="text-right flex justify-end">
                     {p.status === "pending" ? (
-                      <button onClick={() => process(p.id)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
+                      <button onClick={() => processPayout(p.id)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
                         Process
                       </button>
-                    ) : (
-                      <button disabled className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-bold text-slate-400 cursor-not-allowed">
-                        Settled
+                    ) : p.status === "processing" ? (
+                      <button onClick={() => processPayout(p.id)} className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700 transition">
+                        Mark Settled
                       </button>
+                    ) : (
+                      <span className="text-xs font-bold text-emerald-600">✓ Settled</span>
                     )}
                   </div>
                 </div>
