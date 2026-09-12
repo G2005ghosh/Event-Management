@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
 
@@ -1017,6 +1017,8 @@ function PayoutsTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [reviewPayout, setReviewPayout] = useState<PayoutRow | null>(null);
 
   const processPayout = async (id: string) => {
     const t = toast.loading("Processing payout...");
@@ -1026,6 +1028,17 @@ function PayoutsTab() {
       refetch();
     } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
   };
+
+  const rejectPayout = async (id: string) => {
+    if (!window.confirm("Reject this payout? The organizer will need to resubmit.")) return;
+    const t = toast.loading("Rejecting payout...");
+    try {
+      await adminAction("PUT", `admin/payouts/${id}/reject`);
+      toast.success("Payout rejected", { id: t });
+      refetch();
+    } catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed", { id: t }); }
+  };
+
 
   const allPayouts = data || [];
   const pendingAmount = allPayouts.filter(p => p.status === "pending").reduce((sum, p) => sum + p.amount, 0);
@@ -1115,6 +1128,7 @@ function PayoutsTab() {
           <option value="pending">Pending</option>
           <option value="processing">Processing</option>
           <option value="completed">Completed</option>
+          <option value="rejected">Rejected</option>
         </select>
       </div>
 
@@ -1162,20 +1176,40 @@ function PayoutsTab() {
                         ? "bg-emerald-100 text-emerald-700"
                         : p.status === "processing"
                         ? "bg-blue-100 text-blue-700"
+                        : p.status === "rejected"
+                        ? "bg-red-100 text-red-700"
                         : "bg-amber-100 text-amber-700"
                     }`}>
                       {p.status}
                     </span>
                   </div>
-                  <div className="text-right flex justify-end">
+                  <div className="flex justify-end gap-2 flex-wrap">
+                    <button
+                      onClick={() => setReviewPayout(p)}
+                      className="rounded-xl bg-slate-100 hover:bg-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:text-blue-600 transition"
+                    >
+                      Review
+                    </button>
                     {p.status === "pending" ? (
-                      <button onClick={() => processPayout(p.id)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
-                        Process
-                      </button>
+                      <>
+                        <button onClick={() => processPayout(p.id)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition">
+                          Process
+                        </button>
+                        <button onClick={() => rejectPayout(p.id)} className="rounded-xl bg-red-50 border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-100 transition">
+                          Reject
+                        </button>
+                      </>
                     ) : p.status === "processing" ? (
-                      <button onClick={() => processPayout(p.id)} className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700 transition">
-                        Mark Settled
-                      </button>
+                      <>
+                        <button onClick={() => processPayout(p.id)} className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700 transition">
+                          Mark Settled
+                        </button>
+                        <button onClick={() => rejectPayout(p.id)} className="rounded-xl bg-red-50 border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-100 transition">
+                          Reject
+                        </button>
+                      </>
+                    ) : p.status === "rejected" ? (
+                      <span className="text-xs font-bold text-red-500">✗ Rejected</span>
                     ) : (
                       <span className="text-xs font-bold text-emerald-600">✓ Settled</span>
                     )}
@@ -1184,6 +1218,135 @@ function PayoutsTab() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Review Payout Modal */}
+      {reviewPayout && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10 animate-in fade-in zoom-in-95 duration-200">
+
+            {/* Gradient Header */}
+            <div className={`relative h-36 ${
+              reviewPayout.status === "completed" ? "bg-gradient-to-br from-emerald-400 to-teal-600"
+              : reviewPayout.status === "processing" ? "bg-gradient-to-br from-blue-500 to-indigo-600"
+              : reviewPayout.status === "rejected" ? "bg-gradient-to-br from-red-500 to-rose-600"
+              : "bg-gradient-to-br from-violet-500 to-purple-700"
+            }`}>
+              {/* Close */}
+              <button onClick={() => setReviewPayout(null)} className="absolute top-4 right-4 text-white/80 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-full transition">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+
+              {/* Amount Hero */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">Payout Amount</p>
+                <p className="text-4xl font-black text-white drop-shadow-sm">₹{reviewPayout.amount.toLocaleString("en-IN")}</p>
+              </div>
+
+              {/* Status badge bottom-left */}
+              <div className="absolute bottom-4 left-5">
+                <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-sm ${
+                  reviewPayout.status === "completed" ? "bg-white/20 text-white"
+                  : reviewPayout.status === "processing" ? "bg-white/20 text-white"
+                  : reviewPayout.status === "rejected" ? "bg-white/20 text-white"
+                  : "bg-white/20 text-white"
+                }`}>
+                  {reviewPayout.status === "completed" ? "✓ Settled" : reviewPayout.status === "rejected" ? "✗ Rejected" : reviewPayout.status}
+                </span>
+              </div>
+
+              {/* Ref badge bottom-right */}
+              <div className="absolute bottom-4 right-5">
+                <span className="px-3 py-1 rounded-full text-[10px] font-black bg-white/20 text-white tracking-wider font-mono">
+                  {reviewPayout.reference || reviewPayout.id.substring(0, 8).toUpperCase()}
+                </span>
+              </div>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-5">
+
+              {/* Organizer Row */}
+              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="w-11 h-11 rounded-full bg-violet-100 flex items-center justify-center text-violet-700 font-black text-lg shrink-0">
+                  {(reviewPayout.organizer.companyName || reviewPayout.organizer.user.name)[0].toUpperCase()}
+                </div>
+                <div>
+                  <p className="font-black text-slate-900">{reviewPayout.organizer.companyName || reviewPayout.organizer.user.name}</p>
+                  <p className="text-xs text-slate-500">{reviewPayout.organizer.user.email}</p>
+                </div>
+              </div>
+
+              {/* Info Grid */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Method</p>
+                  </div>
+                  <p className="font-bold text-slate-900 text-sm">{reviewPayout.method || "Bank transfer"}</p>
+                </div>
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Period</p>
+                  </div>
+                  <p className="font-bold text-slate-900 text-sm">{reviewPayout.period || "N/A"}</p>
+                </div>
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                  <div className="flex items-center gap-1.5 mb-1.5">
+                    <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Submitted</p>
+                  </div>
+                  <p className="font-bold text-slate-900 text-sm">{new Date(reviewPayout.createdAt).toLocaleDateString("en-IN")}</p>
+                </div>
+                {reviewPayout.completedAt ? (
+                  <div className="p-3.5 bg-emerald-50 rounded-2xl border border-emerald-100">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <svg className="w-3 h-3 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-emerald-600">Settled On</p>
+                    </div>
+                    <p className="font-bold text-emerald-900 text-sm">{new Date(reviewPayout.completedAt).toLocaleDateString("en-IN")}</p>
+                  </div>
+                ) : (
+                  <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
+                    <div className="flex items-center gap-1.5 mb-1.5">
+                      <svg className="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                      <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">Currency</p>
+                    </div>
+                    <p className="font-bold text-slate-900 text-sm">{reviewPayout.currency || "INR"}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              {(reviewPayout.status === "pending" || reviewPayout.status === "processing") && (
+                <div className="flex gap-3 pt-1">
+                  <button
+                    onClick={() => { processPayout(reviewPayout.id); setReviewPayout(null); }}
+                    className="flex-1 rounded-2xl bg-blue-600 hover:bg-blue-700 py-3 text-sm font-black text-white transition shadow-md shadow-blue-200 active:scale-[0.98]"
+                  >
+                    {reviewPayout.status === "processing" ? "✓ Mark Settled" : "⚡ Process"}
+                  </button>
+                  <button
+                    onClick={() => { rejectPayout(reviewPayout.id); setReviewPayout(null); }}
+                    className="flex-1 rounded-2xl bg-red-50 border border-red-200 hover:bg-red-100 py-3 text-sm font-black text-red-600 transition active:scale-[0.98]"
+                  >
+                    ✕ Reject
+                  </button>
+                </div>
+              )}
+              {(reviewPayout.status === "completed" || reviewPayout.status === "rejected") && (
+                <button
+                  onClick={() => setReviewPayout(null)}
+                  className="w-full rounded-2xl bg-slate-100 hover:bg-slate-200 py-3 text-sm font-black text-slate-700 transition"
+                >
+                  Close
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -1242,20 +1405,73 @@ function AuditLogsTab() {
 
 /* ── Main Admin Page ── */
 export default function AdminPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-100 flex items-center justify-center text-slate-500 font-semibold">Loading...</div>}>
+      <AdminPageInner />
+    </Suspense>
+  );
+}
+
+function AdminPageInner() {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("Dashboard");
+  const searchParams = useSearchParams();
+
+  // Resolve initial tab: URL param → localStorage → default "Dashboard"
+  const getInitialTab = (): Tab => {
+    if (typeof window === "undefined") return "Dashboard";
+    const urlTab = new URLSearchParams(window.location.search).get("tab") as Tab | null;
+    if (urlTab && TABS.includes(urlTab)) return urlTab;
+    const saved = localStorage.getItem("admin_active_tab") as Tab | null;
+    if (saved && TABS.includes(saved)) return saved;
+    return "Dashboard";
+  };
+
+  const [tab, setTab] = useState<Tab>(getInitialTab);
   const [adminName, setAdminName] = useState("Admin");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [lastRefreshed, setLastRefreshed] = useState(() => new Date().toLocaleTimeString("en-IN"));
+
+  // Sync from URL whenever searchParams changes (handles back/forward navigation)
+  useEffect(() => {
+    const urlTab = searchParams.get("tab") as Tab | null;
+    if (urlTab && TABS.includes(urlTab) && urlTab !== tab) {
+      setTab(urlTab);
+    }
+  }, [searchParams]); // eslint-disable-line
+
+  // Write tab to both URL and localStorage on every change
+  const changeTab = (t: Tab) => {
+    setTab(t);
+    localStorage.setItem("admin_active_tab", t);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", t);
+    window.history.replaceState(null, "", url.toString());
+  };
+
+  const handleRefresh = () => {
+    setSpinning(true);
+    setRefreshKey(k => k + 1);
+    setLastRefreshed(new Date().toLocaleTimeString("en-IN"));
+    setTimeout(() => setSpinning(false), 700);
+    toast.success("Page refreshed", { icon: "🔄", duration: 1500 });
+  };
 
   useEffect(() => {
     const raw = sessionStorage.getItem("user_info");
     if (!raw) { router.push("/login"); return; }
     const u = JSON.parse(raw) as { role?: string; name?: string };
     if (u.role !== "admin") { router.push("/login"); return; }
-    
-    // Avoid synchronous setState in effect
+    // Restore tab in URL if it's missing (e.g. user typed /admin directly)
+    const currentUrl = new URL(window.location.href);
+    if (!currentUrl.searchParams.get("tab")) {
+      currentUrl.searchParams.set("tab", tab);
+      window.history.replaceState(null, "", currentUrl.toString());
+    }
     setTimeout(() => {
       setAdminName(u.name ?? "Admin");
     }, 0);
+
   }, [router]);
 
   const signOut = () => {
@@ -1275,8 +1491,21 @@ export default function AdminPage() {
             <span className="font-black text-white text-lg">Gather<span className="text-blue-400">ly</span></span>
             <span className="ml-2 rounded-full bg-red-600 px-2.5 py-0.5 text-[10px] font-black text-white uppercase tracking-wider">Admin</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <p className="hidden sm:block text-sm text-slate-400">Signed in as <span className="font-semibold text-white">{adminName}</span></p>
+            {/* Refresh Button */}
+            <button
+              onClick={handleRefresh}
+              title="Refresh current tab"
+              className="flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+            >
+              <svg
+                className={`w-4 h-4 transition-transform duration-700 ${spinning ? "rotate-[360deg]" : ""}`}
+                fill="none" stroke="currentColor" viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
             <button onClick={signOut} className="rounded-xl bg-slate-800 border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:bg-slate-700 transition">
               Sign Out
             </button>
@@ -1286,27 +1515,33 @@ export default function AdminPage() {
 
       {/* Tab Nav */}
       <div className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="mx-auto max-w-7xl px-6 flex overflow-x-auto gap-1 py-2 scrollbar-none">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition ${tab === t ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
-            >
-              {t}
-            </button>
-          ))}
+        <div className="mx-auto max-w-7xl px-6 flex overflow-x-auto gap-1 py-2 scrollbar-none items-center justify-between">
+          <div className="flex gap-1">
+            {TABS.map((t) => (
+              <button
+                key={t}
+                onClick={() => changeTab(t)}
+                className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition ${tab === t ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          {/* Inline refresh hint */}
+          <span className="hidden sm:block text-xs text-slate-400 font-medium shrink-0 ml-4">
+            Last refreshed: <span className="font-semibold text-slate-600">{lastRefreshed}</span>
+          </span>
         </div>
       </div>
 
-      {/* Content */}
+      {/* Content — key forces remount/refetch on refresh */}
       <main className="mx-auto max-w-7xl px-6 py-8">
-        {tab === "Dashboard"  && <DashboardTab />}
-        {tab === "Users"      && <UsersTab />}
-        {tab === "Organizers" && <OrganizersTab />}
-        {tab === "Events"     && <EventsTab />}
-        {tab === "Payouts"    && <PayoutsTab />}
-        {tab === "Audit Logs" && <AuditLogsTab />}
+        {tab === "Dashboard"  && <DashboardTab  key={`dashboard-${refreshKey}`} />}
+        {tab === "Users"      && <UsersTab      key={`users-${refreshKey}`} />}
+        {tab === "Organizers" && <OrganizersTab key={`organizers-${refreshKey}`} />}
+        {tab === "Events"     && <EventsTab     key={`events-${refreshKey}`} />}
+        {tab === "Payouts"    && <PayoutsTab    key={`payouts-${refreshKey}`} />}
+        {tab === "Audit Logs" && <AuditLogsTab  key={`auditlogs-${refreshKey}`} />}
       </main>
     </div>
   );

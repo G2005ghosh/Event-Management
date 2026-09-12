@@ -118,6 +118,11 @@ export class AdminController {
     return this.adminService.processPayout(req.user.id, id);
   }
 
+  @Put("payouts/:id/reject")
+  rejectPayout(@Request() req: any, @Param("id") id: string) {
+    return this.adminService.rejectPayout(req.user.id, id);
+  }
+
   /* ── Audit Logs ── */
   @Get("audit-logs")
   getAuditLogs(

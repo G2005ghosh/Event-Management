@@ -309,6 +309,15 @@ export class AdminService {
     return payout;
   }
 
+  async rejectPayout(adminId: string, payoutId: string) {
+    const payout = await this.prisma.payout.update({
+      where: { id: payoutId },
+      data: { status: "rejected" },
+    });
+    await this.auditLog.log(adminId, "REJECT_PAYOUT", payoutId);
+    return payout;
+  }
+
   /* ── Audit Logs ── */
   async getAuditLogs(limit = 50) {
     return this.prisma.adminAuditLog.findMany({
