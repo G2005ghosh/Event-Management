@@ -3,6 +3,7 @@
 import { useState, use } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import QRCode from "react-qr-code";
 import { MOCK_EVENTS } from "@/lib/mockData";
 
 export default function CheckoutPage({ params }: { params: Promise<{ eventId: string }> }) {
@@ -97,11 +98,13 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
             </div>
 
             <div className="mt-6 flex flex-col items-center justify-center rounded-lg bg-white p-6 shadow-inner">
-              <div className="flex h-36 w-36 items-center justify-center rounded-lg border-2 border-neutral-800 bg-neutral-900 p-2 text-white">
-                <div className="text-center">
-                  <div className="font-mono text-2xl font-black tracking-widest">[QR]</div>
-                  <div className="text-[9px] uppercase tracking-wider mt-1 text-neutral-300">Fast Pass Scan</div>
-                </div>
+              <div className="flex items-center justify-center rounded-xl bg-white p-2 shadow-sm border border-neutral-100">
+                <QRCode 
+                  value={confirmedBooking.qrToken} 
+                  size={144} 
+                  level="H"
+                  style={{ height: "auto", maxWidth: "100%", width: "100%" }} 
+                />
               </div>
               <p className="mt-3 font-mono text-xs font-semibold tracking-wider text-neutral-700">
                 TOKEN: {confirmedBooking.qrToken}
