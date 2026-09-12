@@ -15,18 +15,21 @@ export default function Navbar() {
   const isAdminPage = pathname?.startsWith("/admin");
 
   useEffect(() => {
-    setMounted(true);
-    const raw = sessionStorage.getItem("user_info");
-    if (raw) {
-      try { setUser(JSON.parse(raw)); } catch { setUser(null); }
-    } else {
-      setUser(null);
-    }
+    setTimeout(() => {
+      setMounted(true);
+      const raw = sessionStorage.getItem("user_info");
+      if (raw) {
+        try { setUser(JSON.parse(raw)); } catch { setUser(null); }
+      } else {
+        setUser(null);
+      }
+    }, 0);
   }, [pathname]);
 
   function logout() {
     document.cookie = "auth_user=; path=/; max-age=0";
     sessionStorage.clear();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/";
   }
 
@@ -37,7 +40,7 @@ export default function Navbar() {
   const isAdmin = user?.role === "admin";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-sm print:hidden">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
