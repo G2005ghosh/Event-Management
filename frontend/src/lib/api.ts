@@ -64,17 +64,10 @@ export async function fetchEvents(params?: {
 }): Promise<any[]> {
   try {
     const { data } = await api.get("/events", { params });
-    return Array.isArray(data) ? data : data?.events || data?.data || MOCK_EVENTS;
-  } catch {
-    let results = [...MOCK_EVENTS];
-    if (params?.category) results = results.filter((e) => e.category === params.category);
-    if (params?.search) {
-      const q = params.search.toLowerCase();
-      results = results.filter(
-        (e) => e.title.toLowerCase().includes(q) || e.description.toLowerCase().includes(q)
-      );
-    }
-    return results;
+    return Array.isArray(data) ? data : data?.events || data?.data || [];
+  } catch (err) {
+    console.error("fetchEvents failed:", err);
+    return [];
   }
 }
 
@@ -82,8 +75,9 @@ export async function fetchEventBySlug(slug: string) {
   try {
     const { data } = await api.get(`/events/slug/${slug}`);
     return data;
-  } catch {
-    return MOCK_EVENTS.find((e) => e.slug === slug) || null;
+  } catch (err) {
+    console.error(`fetchEventBySlug failed for ${slug}:`, err);
+    return null;
   }
 }
 
@@ -91,8 +85,9 @@ export async function fetchEventById(id: string) {
   try {
     const { data } = await api.get(`/events/${id}`);
     return data;
-  } catch {
-    return MOCK_EVENTS.find((e) => e.id === id) || null;
+  } catch (err) {
+    console.error(`fetchEventById failed for ${id}:`, err);
+    return null;
   }
 }
 

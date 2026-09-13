@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { MOCK_EVENTS } from "@/lib/mockData";
+import { fetchEvents } from "@/lib/api";
 
 /* ───────── Data ───────── */
 const STATS = [
@@ -30,6 +30,13 @@ const STEPS = [
 /* ───────── Page ───────── */
 export default function HomePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [featuredEvents, setFeaturedEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchEvents({ status: "published" }).then((data) => {
+      setFeaturedEvents(Array.isArray(data) ? data.slice(0, 6) : []);
+    }).catch(() => setFeaturedEvents([]));
+  }, []);
 
   useEffect(() => {
     const onMouse = (e: MouseEvent) => {
@@ -283,7 +290,9 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {MOCK_EVENTS.slice(0, 6).map((evt) => {
+            {featuredEvents.length === 0 ? (
+              <p className="col-span-3 text-center text-slate-400 py-12 text-sm">No published events yet. Check back soon!</p>
+            ) : featuredEvents.map((evt) => {
               const gradients: Record<string, string> = {
                 conference: "from-blue-500 to-indigo-600",
                 concert: "from-purple-500 to-pink-600",

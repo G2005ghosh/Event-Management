@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import * as crypto from "crypto";
-import * as Razorpay from "razorpay";
+import Razorpay from "razorpay";
 
 @Injectable()
 export class RegistrationsService {

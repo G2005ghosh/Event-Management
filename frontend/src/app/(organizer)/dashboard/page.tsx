@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { MOCK_EVENTS } from "@/lib/mockData";
 import { getOrganizerStats } from "@/lib/api";
 type TicketTier = {
   id: string;
@@ -54,16 +53,18 @@ export default function OrganizerDashboardPage() {
   );
 
   useEffect(() => {
-    // Load events from API or fallback to mock
     getOrganizerStats()
       .then((data: { events?: OrganizerEvent[] } | null) => {
-        if (data?.events && data.events.length > 0) {
+        if (data?.events) {
           setEvents(data.events);
         } else {
-          setEvents(MOCK_EVENTS as OrganizerEvent[]);
+          setEvents([]);
         }
       })
-      .catch(() => setEvents(MOCK_EVENTS as OrganizerEvent[]))
+      .catch((err) => {
+        console.error("Failed to load organizer stats:", err);
+        setEvents([]);
+      })
       .finally(() => setLoading(false));
   }, []);
 

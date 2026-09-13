@@ -23,7 +23,7 @@ function EventsPageContent() {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    fetchEvents({ category: category || undefined, search: search || undefined })
+    fetchEvents({ category: category || undefined, search: search || undefined, status: "published" })
       .then((data) => { if (active) setEvents(Array.isArray(data) ? data : []); })
       .catch(() => { if (active) setEvents([]); })
       .finally(() => { if (active) setLoading(false); });

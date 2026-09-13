@@ -113,6 +113,26 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
         name: event.title,
         description: `Ticket: ${selectedTier.name}`,
         order_id: order.id,
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: "Pay using UPI",
+                instruments: [{ method: "upi" }]
+              },
+              cards_netbanking: {
+                name: "Cards, Netbanking & Wallets",
+                instruments: [
+                  { method: "card" },
+                  { method: "netbanking" },
+                  { method: "wallet" }
+                ]
+              }
+            },
+            sequence: ["block.upi", "block.cards_netbanking"],
+            preferences: { show_default_blocks: false }
+          }
+        },
         handler: async function (response: any) {
           try {
             // Verify payment on backend
