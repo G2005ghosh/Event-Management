@@ -163,7 +163,7 @@ export default function CreateEventPage() {
                 <div>
                   <input
                     type="url"
-                    value={bannerUrl}
+                    value={bannerUrl || ""}
                     onChange={(e) => setBannerUrl(e.target.value)}
                     className={inputCls}
                     placeholder="https://images.unsplash.com/..."
