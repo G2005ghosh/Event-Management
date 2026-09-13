@@ -98,7 +98,7 @@ export default function CreateEventPage() {
         city,
         isVirtual,
         bannerUrl,
-        status: "published",
+        status: "draft",
         maxCapacity,
         ticketTiers,
       });

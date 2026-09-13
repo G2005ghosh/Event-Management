@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { getOrganizerStats } from "@/lib/api";
+import { getOrganizerStats, updateEvent } from "@/lib/api";
 type TicketTier = {
   id: string;
   name: string;
@@ -78,16 +78,19 @@ export default function OrganizerDashboardPage() {
 
   const filteredEvents = filter === "all" ? events : events.filter((e) => e.status === filter);
 
-  function toggleStatus(id: string) {
-    setEvents((prev) =>
-      prev.map((e) => {
-        if (e.id === id) {
-          const nextStatus = e.status === "published" ? "draft" : "published";
-          return { ...e, status: nextStatus };
-        }
-        return e;
-      })
-    );
+  async function toggleStatus(id: string) {
+    const event = events.find((e) => e.id === id);
+    if (!event) return;
+    const nextStatus = event.status === "published" ? "draft" : "published";
+    try {
+      await updateEvent(id, { status: nextStatus });
+      setEvents((prev) =>
+        prev.map((e) => (e.id === id ? { ...e, status: nextStatus } : e))
+      );
+    } catch (err) {
+      console.error("Failed to update event status:", err);
+      alert("Failed to update status. Please try again.");
+    }
   }
 
   if (loading) {
