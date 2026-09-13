@@ -113,6 +113,11 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({ where: { id }, include: { organizer: true } });
     if (!event) throw new NotFoundException("Event not found");
     if (event.organizer.userId !== userId) throw new ForbiddenException();
+    
+    if (data.bannerUrl) {
+      data.bannerUrl = await processBannerUrl(data.bannerUrl);
+    }
+    
     return this.prisma.event.update({ where: { id }, data, include: { ticketTiers: true } });
   }
 
