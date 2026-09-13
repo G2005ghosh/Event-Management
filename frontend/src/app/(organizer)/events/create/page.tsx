@@ -18,11 +18,50 @@ export default function CreateEventPage() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [maxCapacity, setMaxCapacity] = useState(500);
-  const [bannerUrl, setBannerUrl] = useState(
-    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80"
-  );
+  const [bannerUrl, setBannerUrl] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [imageMode, setImageMode] = useState<"url" | "upload">("url");
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleImageUpload = async (file: File) => {
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Image size must be less than 10MB");
+      return;
+    }
+    setIsUploading(true);
+    try {
+      const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events/upload-signature`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error("Failed to get signature");
+      
+      const { timestamp, signature, cloudName, apiKey } = await res.json();
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("api_key", apiKey);
+      formData.append("timestamp", timestamp);
+      formData.append("signature", signature);
+      formData.append("folder", "event_banners");
+
+      const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: "POST",
+        body: formData,
+      });
+      
+      const data = await uploadRes.json();
+      if (data.secure_url) {
+        setBannerUrl(data.secure_url);
+      } else {
+        throw new Error(data.error?.message || "Upload failed");
+      }
+    } catch (error) {
+      console.error("Upload error", error);
+      alert("Failed to upload image. Please try again.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const [ticketTiers, setTicketTiers] = useState([
     { name: "Standard Admission", price: 999, currency: "INR", quantityTotal: 200 },
@@ -181,41 +220,34 @@ export default function CreateEventPage() {
                     setIsDragging(false);
                     const file = e.dataTransfer.files?.[0];
                     if (file && file.type.startsWith("image/")) {
-                      if (file.size > 5 * 1024 * 1024) {
-                        alert("Image size must be less than 5MB");
-                        return;
-                      }
-                      const reader = new FileReader();
-                      reader.onload = (e) => {
-                        if (e.target?.result) setBannerUrl(e.target.result as string);
-                      };
-                      reader.readAsDataURL(file);
+                      handleImageUpload(file);
                     }
                   }}
-                  className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4 transition-colors ${isDragging ? "border-blue-500 bg-blue-50/50" : "border-slate-300 bg-slate-50 hover:bg-slate-100"}`}
+                  className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4 transition-colors ${isDragging ? "border-blue-500 bg-blue-50/50" : "border-slate-300 bg-slate-50 hover:bg-slate-100"} ${isUploading ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
                   <input 
                     type="file" 
                     accept="image/*" 
                     className="hidden" 
                     id="banner-upload"
+                    disabled={isUploading}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file && file.type.startsWith("image/")) {
-                        if (file.size > 5 * 1024 * 1024) {
-                          alert("Image size must be less than 5MB");
-                          return;
-                        }
-                        const reader = new FileReader();
-                        reader.onload = (e) => {
-                          if (e.target?.result) setBannerUrl(e.target.result as string);
-                        };
-                        reader.readAsDataURL(file);
+                        handleImageUpload(file);
                       }
                     }}
                   />
                   
-                  {bannerUrl && bannerUrl.startsWith("data:image") ? (
+                  {isUploading ? (
+                    <div className="py-8 flex flex-col items-center justify-center text-blue-600">
+                      <svg className="animate-spin h-8 w-8 mb-2" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span className="text-sm font-semibold">Uploading to Cloudinary...</span>
+                    </div>
+                  ) : bannerUrl ? (
                     <div className="w-full relative group">
                       <img src={bannerUrl} alt="Preview" className="h-40 w-full object-cover rounded-lg shadow-sm" />
                       <label htmlFor="banner-upload" className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg cursor-pointer">
@@ -226,7 +258,7 @@ export default function CreateEventPage() {
                     <label htmlFor="banner-upload" className="text-slate-500 text-sm font-medium py-8 flex flex-col items-center justify-center cursor-pointer w-full h-full">
                       <svg className="w-10 h-10 mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                       <span className="text-blue-600 font-bold hover:underline mb-1">Click to upload</span> or drag and drop
-                      <span className="text-xs text-slate-400 mt-2 font-normal">PNG, JPG, WEBP up to 5MB</span>
+                      <span className="text-xs text-slate-400 mt-2 font-normal">PNG, JPG, WEBP up to 10MB</span>
                     </label>
                   )}
                 </div>

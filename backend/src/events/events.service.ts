@@ -25,6 +25,20 @@ async function processBannerUrl(bannerUrl?: string): Promise<string | undefined>
 export class EventsService {
   constructor(private prisma: PrismaService) {}
 
+  getUploadSignature() {
+    const timestamp = Math.round(new Date().getTime() / 1000);
+    const signature = cloudinary.utils.api_sign_request(
+      { timestamp, folder: "event_banners" },
+      process.env.CLOUDINARY_API_SECRET!
+    );
+    return {
+      timestamp,
+      signature,
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+      apiKey: process.env.CLOUDINARY_API_KEY,
+    };
+  }
+
   async findAll(query: { category?: string; status?: string; search?: string }) {
     const where: any = {};
     if (query.status) where.status = query.status;

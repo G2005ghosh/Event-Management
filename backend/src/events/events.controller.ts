@@ -22,6 +22,12 @@ export class EventsController {
     return this.eventsService.findBySlug(slug);
   }
 
+  @Get("upload-signature")
+  @UseGuards(JwtAuthGuard)
+  getUploadSignature() {
+    return this.eventsService.getUploadSignature();
+  }
+
   @Get(":id")
   findOne(@Param("id") id: string) {
     return this.eventsService.findOne(id);
