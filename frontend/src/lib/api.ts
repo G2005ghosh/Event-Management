@@ -122,6 +122,24 @@ export async function getOrganizerStats() {
 
 // --- Registrations --------------------------------------------------
 
+export async function createRazorpayOrder(amount: number, currency: string) {
+  const { data } = await api.post("/registrations/create-order", { amount, currency });
+  return data;
+}
+
+export async function verifyRazorpayPayment(payload: {
+  eventId: string;
+  ticketTierId: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+  amount: number;
+  currency: string;
+}) {
+  const { data } = await api.post("/registrations/verify-payment", payload);
+  return data;
+}
+
 export async function registerForEvent(eventId: string, ticketTierId: string) {
   const { data } = await api.post("/registrations", { eventId, ticketTierId });
   return data;

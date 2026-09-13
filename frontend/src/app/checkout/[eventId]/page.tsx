@@ -1,30 +1,66 @@
 "use client";
 
-import { useState, use } from "react";
+import { useState, use, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import QRCode from "react-qr-code";
-import { MOCK_EVENTS } from "@/lib/mockData";
+import { fetchEventById, createRazorpayOrder, verifyRazorpayPayment, registerForEvent } from "@/lib/api";
 
 export default function CheckoutPage({ params }: { params: Promise<{ eventId: string }> }) {
   const resolvedParams = use(params);
   const searchParams = useSearchParams();
   const initialTierId = searchParams.get("tier");
 
-  const event = MOCK_EVENTS.find((e) => e.id === resolvedParams.eventId) || MOCK_EVENTS[0];
-  const [selectedTierId, setSelectedTierId] = useState<string>(initialTierId || event.ticketTiers[0]?.id || "");
+  const [event, setEvent] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [selectedTierId, setSelectedTierId] = useState<string>("");
   const [ticketCount, setTicketCount] = useState(1);
   const [promoCode, setPromoCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [promoMessage, setPromoMessage] = useState("");
 
-  const [attendeeName, setAttendeeName] = useState("Alex Johnson");
-  const [attendeeEmail, setAttendeeEmail] = useState("alex@example.com");
+  const [attendeeName, setAttendeeName] = useState("");
+  const [attendeeEmail, setAttendeeEmail] = useState("");
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
-  const selectedTier = event.ticketTiers.find((t: any) => t.id === selectedTierId) || event.ticketTiers[0];
+  // Load Razorpay Script dynamically
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
+  useEffect(() => {
+    fetchEventById(resolvedParams.eventId).then((data) => {
+      setEvent(data);
+      if (data && data.ticketTiers?.length > 0) {
+        setSelectedTierId(initialTierId || data.ticketTiers[0].id);
+      }
+      setLoading(false);
+    });
+  }, [resolvedParams.eventId, initialTierId]);
+
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-neutral-50 text-neutral-500">
+        Loading secure checkout...
+      </div>
+    );
+  }
+
+  if (!event) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-neutral-50 text-neutral-500">
+        Event not found.
+      </div>
+    );
+  }
+
+  const selectedTier = event.ticketTiers?.find((t: any) => t.id === selectedTierId) || event.ticketTiers?.[0];
   const subtotal = selectedTier ? selectedTier.price * ticketCount : 0;
   const discountAmount = (subtotal * discountPercent) / 100;
   const grandTotal = Math.max(0, subtotal - discountAmount);
@@ -42,29 +78,95 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
     }
   }
 
-  function handleCompleteBooking(e: React.FormEvent) {
+  async function handleCompleteBooking(e: React.FormEvent) {
     e.preventDefault();
     setIsProcessing(true);
 
-    setTimeout(() => {
-      setIsProcessing(false);
-      const bookingRef = "GTH-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const qrToken = "TKT-" + Math.random().toString(36).substring(2, 12).toUpperCase();
+    try {
+      if (grandTotal === 0) {
+        // Free ticket - just register directly
+        const data = await registerForEvent(event.id, selectedTier.id);
+        setConfirmedBooking({
+          ref: data.id.substring(0, 8).toUpperCase(),
+          qrToken: "TKT-" + data.id.substring(0, 12).toUpperCase(),
+          tierName: selectedTier.name,
+          ticketCount: ticketCount,
+          attendeeName,
+          attendeeEmail,
+          totalPaid: grandTotal,
+          currency: selectedTier.currency,
+          eventName: event.title,
+          eventDate: event.startDate,
+          venue: event.isVirtual ? "Virtual Event Access" : event.venueName,
+        });
+        setIsProcessing(false);
+        return;
+      }
 
-      setConfirmedBooking({
-        ref: bookingRef,
-        qrToken: qrToken,
-        tierName: selectedTier.name,
-        ticketCount: ticketCount,
-        attendeeName,
-        attendeeEmail,
-        totalPaid: grandTotal,
-        currency: selectedTier.currency,
-        eventName: event.title,
-        eventDate: event.startDate,
-        venue: event.isVirtual ? "Virtual Event Access" : event.venueName,
+      // Paid Ticket - Create Razorpay Order
+      const order = await createRazorpayOrder(grandTotal, selectedTier.currency);
+      
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: event.title,
+        description: `Ticket: ${selectedTier.name}`,
+        order_id: order.id,
+        handler: async function (response: any) {
+          try {
+            // Verify payment on backend
+            const regData = await verifyRazorpayPayment({
+              eventId: event.id,
+              ticketTierId: selectedTier.id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: grandTotal,
+              currency: selectedTier.currency,
+            });
+
+            setConfirmedBooking({
+              ref: regData.id.substring(0, 8).toUpperCase(),
+              qrToken: "TKT-" + regData.id.substring(0, 12).toUpperCase(),
+              tierName: selectedTier.name,
+              ticketCount: ticketCount,
+              attendeeName,
+              attendeeEmail,
+              totalPaid: grandTotal,
+              currency: selectedTier.currency,
+              eventName: event.title,
+              eventDate: event.startDate,
+              venue: event.isVirtual ? "Virtual Event Access" : event.venueName,
+            });
+          } catch (err) {
+            console.error(err);
+            alert("Payment verification failed. Please contact support.");
+          } finally {
+            setIsProcessing(false);
+          }
+        },
+        prefill: {
+          name: attendeeName,
+          email: attendeeEmail,
+        },
+        theme: {
+          color: "#0f172a", // slate-900 to match professional UI
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", function (response: any) {
+        alert("Payment failed: " + response.error.description);
+        setIsProcessing(false);
       });
-    }, 900);
+      rzp.open();
+
+    } catch (error) {
+      console.error(error);
+      alert("Failed to initiate checkout. Please try again.");
+      setIsProcessing(false);
+    }
   }
 
   if (confirmedBooking) {
@@ -133,12 +235,6 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
             >
               Browse More Events
             </Link>
-            <button
-              onClick={() => window.print()}
-              className="rounded-lg border border-neutral-300 px-6 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
-            >
-              Print Ticket
-            </button>
           </div>
         </div>
       </main>
@@ -146,8 +242,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <div className="mb-6 flex items-center gap-2 text-sm text-neutral-500">
+    <main className="mx-auto max-w-5xl px-6 py-12">
+      <div className="mb-8">
         <Link href={`/events/${event.slug}`} className="hover:underline">← Back to Event Details</Link>
       </div>
 
@@ -160,7 +256,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
           <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-semibold text-neutral-900">1. Select Ticket Tier</h2>
             <div className="mt-4 space-y-3">
-              {event.ticketTiers.map((tier: any) => {
+              {event.ticketTiers?.map((tier: any) => {
                 const isSelected = tier.id === selectedTierId;
                 return (
                   <label
@@ -257,7 +353,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
             <div className="mt-4 space-y-2 border-b border-neutral-200 pb-4 text-sm">
               <div className="flex justify-between">
                 <span className="text-neutral-600">
-                  {selectedTier?.name} × {ticketCount}
+                  {selectedTier?.name} x {ticketCount}
                 </span>
                 <span className="font-semibold text-neutral-900">
                   {selectedTier?.currency} {subtotal}
@@ -310,14 +406,14 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
               className="mt-6 w-full rounded-lg bg-neutral-900 py-3 text-center text-sm font-semibold text-white shadow transition hover:bg-neutral-800 disabled:opacity-60"
             >
               {isProcessing
-                ? "Securing Ticket…"
+                ? "Securely Processing..."
                 : grandTotal === 0
                 ? "Claim Free Ticket"
                 : `Pay ${selectedTier?.currency} ${grandTotal}`}
             </button>
 
             <p className="mt-3 text-center text-[11px] text-neutral-400">
-              🔒 Instant QR issuance · 100% Guaranteed admission
+              🔒 Bank-grade security • 100% Guaranteed admission
             </p>
           </section>
         </div>
@@ -325,4 +421,3 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
     </main>
   );
 }
-

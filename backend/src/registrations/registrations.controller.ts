@@ -6,6 +6,29 @@ import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 export class RegistrationsController {
   constructor(private registrationsService: RegistrationsService) {}
 
+  @Post("create-order")
+  @UseGuards(JwtAuthGuard)
+  createOrder(@Req() req: any, @Body() dto: { amount: number; currency: string }) {
+    return this.registrationsService.createRazorpayOrder(dto.amount, dto.currency);
+  }
+
+  @Post("verify-payment")
+  @UseGuards(JwtAuthGuard)
+  verifyPayment(
+    @Req() req: any,
+    @Body() dto: {
+      eventId: string;
+      ticketTierId: string;
+      razorpay_order_id: string;
+      razorpay_payment_id: string;
+      razorpay_signature: string;
+      amount: number;
+      currency: string;
+    }
+  ) {
+    return this.registrationsService.verifyPaymentAndRegister(req.user.id, dto);
+  }
+
   @Post()
   @UseGuards(JwtAuthGuard)
   register(@Req() req: any, @Body() dto: { eventId: string; ticketTierId: string }) {
