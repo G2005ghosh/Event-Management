@@ -181,6 +181,10 @@ export default function CreateEventPage() {
                     setIsDragging(false);
                     const file = e.dataTransfer.files?.[0];
                     if (file && file.type.startsWith("image/")) {
+                      if (file.size > 5 * 1024 * 1024) {
+                        alert("Image size must be less than 5MB");
+                        return;
+                      }
                       const reader = new FileReader();
                       reader.onload = (e) => {
                         if (e.target?.result) setBannerUrl(e.target.result as string);
@@ -198,6 +202,10 @@ export default function CreateEventPage() {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       if (file && file.type.startsWith("image/")) {
+                        if (file.size > 5 * 1024 * 1024) {
+                          alert("Image size must be less than 5MB");
+                          return;
+                        }
                         const reader = new FileReader();
                         reader.onload = (e) => {
                           if (e.target?.result) setBannerUrl(e.target.result as string);
