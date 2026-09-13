@@ -262,215 +262,257 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
   }
 
   return (
-    <div className="min-h-screen bg-[#fcfcfc] selection:bg-purple-200 font-sans pb-24">
-      {/* Minimalist Top Nav */}
-      <div className="w-full px-6 py-8">
-        <Link href={`/events/${event.slug}`} className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-900 transition-colors text-sm font-medium">
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-          Back to Event
-        </Link>
-      </div>
-
-      <main className="mx-auto max-w-[1000px] px-6">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-white font-sans selection:bg-purple-200">
+      
+      {/* LEFT COLUMN: Event Details & Order Summary (Dark / Image Background) */}
+      <div className="relative w-full lg:w-5/12 bg-slate-900 text-white flex flex-col justify-between overflow-hidden lg:h-screen lg:sticky lg:top-0 shadow-2xl z-10">
+        {/* Background Image with Heavy Overlay */}
+        {event.bannerUrl && (
+          <div className="absolute inset-0 z-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover opacity-40 scale-105" />
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/80 to-slate-900 z-10"></div>
+          </div>
+        )}
         
-        {/* Massive Luxury Heading */}
-        <div className="mb-16 text-center">
-          <h1 className="text-5xl md:text-7xl font-serif font-bold tracking-tight text-slate-900 uppercase">
-            Checkout
-          </h1>
-          <p className="mt-4 text-lg text-slate-500 uppercase tracking-widest font-medium">
-            {event.title}
-          </p>
-        </div>
+        {/* Abstract shapes if no image */}
+        {!event.bannerUrl && (
+          <div className="absolute inset-0 z-0 bg-slate-900 overflow-hidden">
+            <div className="absolute top-0 left-0 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-[100px] opacity-40 animate-pulse"></div>
+            <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-[100px] opacity-40"></div>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 items-start">
-          
-          {/* Left Column - Minimalist Forms */}
-          <div className="space-y-12 lg:col-span-7">
-            
-            {/* Step 1: Select Ticket */}
-            <section>
-              <h2 className="text-2xl font-serif text-slate-900 mb-6 border-b border-slate-200 pb-4">1. Select Tickets</h2>
-              
-              <div className="space-y-2">
-                {event.ticketTiers?.map((tier: any) => {
-                  const isSelected = tier.id === selectedTierId;
-                  const soldOut = tier.quantitySold >= tier.quantityTotal;
-                  
-                  return (
-                    <label
-                      key={tier.id}
-                      className={`flex cursor-pointer items-center justify-between py-4 transition-all ${
-                        soldOut 
-                          ? "opacity-40 cursor-not-allowed"
-                          : "hover:bg-slate-50 rounded-lg px-2 -mx-2"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className={`flex h-5 w-5 items-center justify-center rounded-full border border-slate-900 transition-colors ${
-                          isSelected ? "bg-slate-900" : "bg-transparent"
-                        }`}>
-                          {isSelected && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
-                        </div>
-                        <input
-                          type="radio"
-                          name="ticketTier"
-                          value={tier.id}
-                          checked={isSelected}
-                          disabled={soldOut}
-                          onChange={() => setSelectedTierId(tier.id)}
-                          className="sr-only"
-                        />
-                        <div>
-                          <p className={`text-lg font-medium ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{tier.name}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            {soldOut ? "Sold out" : `${tier.quantityTotal - tier.quantitySold} remaining`}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-6">
-                        {isSelected && !soldOut && (
-                          <div className="flex items-center gap-3 bg-slate-100 rounded-full px-1 py-1">
-                            <button
-                              type="button"
-                              onClick={(e) => { e.preventDefault(); setTicketCount(Math.max(1, ticketCount - 1)); }}
-                              className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm text-slate-600 hover:text-slate-900"
-                            >
-                              -
-                            </button>
-                            <span className="w-4 text-center text-sm font-bold text-slate-900">{ticketCount}</span>
-                            <button
-                              type="button"
-                              onClick={(e) => { e.preventDefault(); setTicketCount(ticketCount + 1); }}
-                              className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-sm text-slate-600 hover:text-slate-900"
-                            >
-                              +
-                            </button>
-                          </div>
-                        )}
-                        <span className="text-lg font-medium text-slate-900 w-16 text-right">
-                          {tier.price === 0 ? "FREE" : `${tier.currency} ${tier.price}`}
-                        </span>
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-            </section>
+        <div className="relative z-20 px-8 py-12 lg:px-16 lg:py-16 flex-1 flex flex-col">
+          <Link href={`/events/${event.slug}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm font-medium mb-12">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
+            Back to Event
+          </Link>
 
-            {/* Step 2: Attendee Details */}
-            <section>
-              <h2 className="text-2xl font-serif text-slate-900 mb-6 border-b border-slate-200 pb-4">2. Contact Information</h2>
-              
-              <form onSubmit={handleCompleteBooking} id="checkout-form" className="space-y-8 mt-6">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">
-                    Full Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={attendeeName}
-                    onChange={(e) => setAttendeeName(e.target.value)}
-                    className="block w-full border-0 border-b-2 border-slate-200 bg-transparent px-0 py-2 text-lg text-slate-900 focus:border-slate-900 focus:ring-0 focus:outline-none placeholder:text-slate-300 transition-colors"
-                    placeholder="Evelyn Reed"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-2">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={attendeeEmail}
-                    onChange={(e) => setAttendeeEmail(e.target.value)}
-                    className="block w-full border-0 border-b-2 border-slate-200 bg-transparent px-0 py-2 text-lg text-slate-900 focus:border-slate-900 focus:ring-0 focus:outline-none placeholder:text-slate-300 transition-colors"
-                    placeholder="evelyn@example.com"
-                  />
-                </div>
-              </form>
-            </section>
+          <div>
+            <span className="inline-block px-3 py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold uppercase tracking-widest text-white mb-4">
+              Secure Checkout
+            </span>
+            <h1 className="text-3xl lg:text-5xl font-black tracking-tight text-white leading-tight mb-4 drop-shadow-md">
+              {event.title}
+            </h1>
+            <p className="text-white/60 text-sm uppercase tracking-widest font-medium flex items-center gap-2">
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>
+              {event.isVirtual ? "Virtual Event" : event.venueName}
+            </p>
           </div>
 
-          {/* Right Column - Order Summary Floating Card */}
-          <div className="lg:col-span-5 sticky top-12">
-            <div className="rounded-3xl bg-white p-8 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.1)] border border-slate-100 relative">
-              <h2 className="text-2xl font-serif text-slate-900 mb-8">Order Summary</h2>
+          <div className="mt-auto pt-16">
+            <div className="bg-white/10 backdrop-blur-xl border border-white/10 rounded-[2rem] p-8 shadow-2xl relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"></div>
+              
+              <h2 className="text-sm font-bold uppercase tracking-widest text-white/50 mb-6 relative z-10">Order Summary</h2>
 
-              <div className="space-y-4 mb-6">
+              <div className="space-y-4 mb-6 relative z-10 border-b border-white/10 pb-6">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-slate-900 font-medium">{selectedTier?.name}</p>
-                    <p className="text-sm text-slate-500 mt-1">{ticketCount} × {selectedTier?.currency} {selectedTier?.price}</p>
+                    <p className="font-bold text-lg text-white">{selectedTier?.name}</p>
+                    <p className="text-sm text-white/60 mt-1">Qty: {ticketCount}</p>
                   </div>
-                  <p className="text-slate-900 font-medium">
-                    {selectedTier?.currency} {subtotal.toLocaleString()}
+                  <p className="font-bold text-lg text-white">
+                    {selectedTier?.price === 0 ? "Free" : `${selectedTier?.currency} ${subtotal.toLocaleString()}`}
                   </p>
                 </div>
                 
                 {discountPercent > 0 && (
-                  <div className="flex justify-between items-center text-sm font-medium text-emerald-600">
+                  <div className="flex justify-between items-center text-sm font-bold text-emerald-400 bg-emerald-400/10 px-3 py-2 rounded-lg border border-emerald-400/20">
                     <span>Discount ({discountPercent}%)</span>
                     <span>-{selectedTier?.currency} {discountAmount.toLocaleString()}</span>
                   </div>
                 )}
               </div>
 
-              {/* Promo Code Minimalist */}
-              <div className="mb-6">
-                <div className="flex border-b border-slate-200 pb-2">
-                  <input
-                    type="text"
-                    placeholder="Coupon code"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    className="w-full bg-transparent text-sm uppercase focus:outline-none placeholder:text-slate-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={applyPromo}
-                    className="text-xs font-bold uppercase tracking-widest text-slate-900 hover:text-blue-600"
-                  >
-                    Apply
-                  </button>
-                </div>
-                {promoMessage && (
-                  <p className={`mt-2 text-xs font-medium ${discountPercent > 0 ? "text-emerald-600" : "text-rose-500"}`}>
-                    {promoMessage}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-between border-t border-slate-200 pt-6 mb-8">
-                <span className="text-lg font-bold text-slate-900">Total</span>
-                <span className="text-2xl font-black text-slate-900">
+              <div className="flex items-end justify-between relative z-10">
+                <span className="text-sm font-bold uppercase tracking-widest text-white/50">Total Due</span>
+                <span className="text-4xl font-black text-white tracking-tight">
                   {grandTotal === 0 ? "FREE" : `${selectedTier?.currency} ${grandTotal.toLocaleString()}`}
                 </span>
               </div>
-
-              <button
-                form="checkout-form"
-                type="submit"
-                disabled={isProcessing}
-                className="w-full rounded-2xl bg-gradient-to-r from-[#8B00FF] via-[#4D00FF] to-[#0038ff] py-4 text-center text-sm font-bold text-white shadow-[0_8px_25px_-5px_rgba(77,0,255,0.5)] hover:shadow-[0_12px_30px_-5px_rgba(77,0,255,0.7)] hover:brightness-110 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed uppercase tracking-widest"
-              >
-                {isProcessing
-                  ? "Processing..."
-                  : grandTotal === 0
-                  ? "Claim Free Pass"
-                  : "PAY NOW"}
-              </button>
-
-              <p className="mt-5 text-center text-xs font-medium text-slate-500">
-                Secure 256-bit SSL Payment.
-              </p>
             </div>
           </div>
-          
         </div>
-      </main>
+      </div>
+
+      {/* RIGHT COLUMN: Interactive Form (Pristine White) */}
+      <div className="w-full lg:w-7/12 bg-white px-6 py-12 lg:px-20 lg:py-20 flex flex-col justify-center relative">
+        
+        {/* Promo Code Floating Widget */}
+        <div className="absolute top-8 right-6 lg:top-12 lg:right-12 z-20">
+          <div className="flex items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200 shadow-sm transition-all focus-within:border-blue-300 focus-within:shadow-md focus-within:bg-white">
+            <svg className="w-5 h-5 text-slate-400 ml-2" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" /></svg>
+            <input
+              type="text"
+              placeholder="Promo code"
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value)}
+              className="w-32 bg-transparent text-sm font-bold uppercase tracking-wide text-slate-700 outline-none placeholder:text-slate-400 placeholder:font-medium placeholder:normal-case"
+            />
+            <button
+              type="button"
+              onClick={applyPromo}
+              className="bg-slate-900 text-white text-xs font-bold uppercase tracking-widest px-4 py-2.5 rounded-xl hover:bg-blue-600 transition-colors shadow-sm"
+            >
+              Apply
+            </button>
+          </div>
+          {promoMessage && (
+            <p className={`absolute top-full right-0 mt-2 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-lg whitespace-nowrap shadow-sm ${discountPercent > 0 ? "bg-emerald-100 text-emerald-700 border border-emerald-200" : "bg-rose-100 text-rose-700 border border-rose-200"}`}>
+              {promoMessage}
+            </p>
+          )}
+        </div>
+
+        <div className="max-w-xl w-full mx-auto">
+          
+          {/* Section 1: Ticket Selection */}
+          <div className="mb-12">
+            <div className="flex items-center gap-4 mb-6">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md">1</span>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Select Pass</h2>
+            </div>
+            
+            <div className="space-y-4">
+              {event.ticketTiers?.map((tier: any) => {
+                const isSelected = tier.id === selectedTierId;
+                const soldOut = tier.quantitySold >= tier.quantityTotal;
+                
+                return (
+                  <label
+                    key={tier.id}
+                    className={`relative flex cursor-pointer items-center justify-between p-5 rounded-2xl border-2 transition-all duration-300 ${
+                      soldOut 
+                        ? "opacity-40 cursor-not-allowed border-slate-100 bg-slate-50"
+                        : isSelected
+                        ? "border-blue-600 bg-blue-50/50 shadow-[0_8px_30px_-12px_rgba(37,99,235,0.3)] ring-4 ring-blue-600/10"
+                        : "border-slate-200 bg-white hover:border-blue-300 hover:shadow-md"
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all ${
+                        isSelected ? "border-blue-600 bg-blue-600 scale-110" : "border-slate-300 bg-white"
+                      }`}>
+                        {isSelected && <div className="h-2 w-2 rounded-full bg-white shadow-sm" />}
+                      </div>
+                      <input
+                        type="radio"
+                        name="ticketTier"
+                        value={tier.id}
+                        checked={isSelected}
+                        disabled={soldOut}
+                        onChange={() => setSelectedTierId(tier.id)}
+                        className="sr-only"
+                      />
+                      <div>
+                        <p className={`text-lg font-bold ${isSelected ? "text-slate-900" : "text-slate-700"}`}>{tier.name}</p>
+                        <p className="text-xs font-semibold text-slate-500 mt-0.5 uppercase tracking-wider">
+                          {soldOut ? "Sold out" : `${tier.quantityTotal - tier.quantitySold} remaining`}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center gap-6">
+                      {isSelected && !soldOut && (
+                        <div className="flex items-center gap-3 bg-white rounded-xl shadow-sm border border-slate-200 p-1">
+                          <button
+                            type="button"
+                            onClick={(e) => { e.preventDefault(); setTicketCount(Math.max(1, ticketCount - 1)); }}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 12h-15" /></svg>
+                          </button>
+                          <span className="w-4 text-center font-bold text-slate-900">{ticketCount}</span>
+                          <button
+                            type="button"
+                            onClick={(e) => { e.preventDefault(); setTicketCount(ticketCount + 1); }}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+                          </button>
+                        </div>
+                      )}
+                      <span className={`text-xl font-black ${isSelected ? "text-blue-700" : "text-slate-900"} min-w-[80px] text-right`}>
+                        {tier.price === 0 ? "FREE" : `${tier.currency} ${tier.price}`}
+                      </span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Section 2: Contact Info */}
+          <div>
+            <div className="flex items-center gap-4 mb-6">
+              <span className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md">2</span>
+              <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Attendee Details</h2>
+            </div>
+            
+            <form onSubmit={handleCompleteBooking} id="checkout-form" className="space-y-6">
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={attendeeName}
+                  onChange={(e) => setAttendeeName(e.target.value)}
+                  className="block w-full rounded-2xl border-2 border-slate-200 bg-slate-50 pl-12 pr-4 py-4 text-slate-900 font-medium transition-all focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:outline-none placeholder:text-slate-400"
+                  placeholder="Full Name"
+                />
+              </div>
+
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-slate-400 group-focus-within:text-blue-500 transition-colors">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>
+                </div>
+                <input
+                  type="email"
+                  required
+                  value={attendeeEmail}
+                  onChange={(e) => setAttendeeEmail(e.target.value)}
+                  className="block w-full rounded-2xl border-2 border-slate-200 bg-slate-50 pl-12 pr-4 py-4 text-slate-900 font-medium transition-all focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:outline-none placeholder:text-slate-400"
+                  placeholder="Email Address"
+                />
+                <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-slate-400 ml-4">
+                  QR pass will be sent here
+                </p>
+              </div>
+
+              <div className="pt-8">
+                <button
+                  form="checkout-form"
+                  type="submit"
+                  disabled={isProcessing}
+                  className="w-full rounded-2xl bg-gradient-to-r from-[#8B00FF] via-[#4D00FF] to-[#0038ff] py-5 text-center text-base font-black text-white shadow-[0_10px_30px_-10px_rgba(77,0,255,0.6)] hover:shadow-[0_20px_40px_-10px_rgba(77,0,255,0.8)] hover:-translate-y-1 transition-all duration-300 disabled:opacity-70 disabled:hover:translate-y-0 disabled:cursor-not-allowed uppercase tracking-widest"
+                >
+                  {isProcessing
+                    ? (
+                      <span className="flex items-center justify-center gap-3">
+                        <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        Processing...
+                      </span>
+                    )
+                    : grandTotal === 0
+                    ? "Complete Free Registration"
+                    : `Pay ${selectedTier?.currency} ${grandTotal.toLocaleString()}`}
+                </button>
+
+                <p className="mt-6 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                  <svg className="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+                  256-bit Secure Encryption
+                </p>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
     </div>
   );
 }
