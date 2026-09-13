@@ -139,6 +139,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
                   SECURE CHECKOUT
                 </p>
               </div>
+              </div>
             </div>
           </div>
         </div>
