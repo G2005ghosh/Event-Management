@@ -1,5 +1,25 @@
 import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+async function processBannerUrl(bannerUrl?: string): Promise<string | undefined> {
+  if (bannerUrl && bannerUrl.startsWith("data:image")) {
+    try {
+      const res = await cloudinary.uploader.upload(bannerUrl, { folder: "event_banners" });
+      return res.secure_url;
+    } catch (e) {
+      console.error("Cloudinary upload failed", e);
+      return bannerUrl;
+    }
+  }
+  return bannerUrl;
+}
 
 @Injectable()
 export class EventsService {
@@ -71,6 +91,11 @@ export class EventsService {
       }
     }
     const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
+    
+    if (data.bannerUrl) {
+      data.bannerUrl = await processBannerUrl(data.bannerUrl);
+    }
+    
     const { ticketTiers, ...eventData } = data;
     const event = await this.prisma.event.create({
       data: {
