@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,8 @@ export default function CreateEventPage() {
   const [bannerUrl, setBannerUrl] = useState(
     "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80"
   );
+  const [isDragging, setIsDragging] = useState(false);
+  const [imageMode, setImageMode] = useState<"url" | "upload">("url");
 
   const [ticketTiers, setTicketTiers] = useState([
     { name: "Standard Admission", price: 999, currency: "INR", quantityTotal: 200 },
@@ -149,16 +151,77 @@ export default function CreateEventPage() {
             </div>
 
             <div>
-              <label className={labelCls}>Banner Image URL</label>
-              <input
-                type="url"
-                value={bannerUrl}
-                onChange={(e) => setBannerUrl(e.target.value)}
-                className={inputCls}
-                placeholder="https://images.unsplash.com/..."
-              />
-              {bannerUrl && (
-                <img src={bannerUrl} alt="Preview" className="mt-2 h-32 w-full object-cover rounded-xl opacity-80" />
+              <div className="flex items-center justify-between mb-2">
+                <label className={labelCls + " !mb-0"}>Banner Image</label>
+                <div className="flex bg-slate-100 rounded-lg p-1">
+                  <button type="button" onClick={() => setImageMode("url")} className={`px-3 py-1 text-xs font-bold rounded-md transition ${imageMode === "url" ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>Link URL</button>
+                  <button type="button" onClick={() => setImageMode("upload")} className={`px-3 py-1 text-xs font-bold rounded-md transition ${imageMode === "upload" ? "bg-white text-blue-600 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>Upload File</button>
+                </div>
+              </div>
+
+              {imageMode === "url" ? (
+                <div>
+                  <input
+                    type="url"
+                    value={bannerUrl}
+                    onChange={(e) => setBannerUrl(e.target.value)}
+                    className={inputCls}
+                    placeholder="https://images.unsplash.com/..."
+                  />
+                  {bannerUrl && (
+                    <img src={bannerUrl} alt="Preview" className="mt-3 h-40 w-full object-cover rounded-xl shadow-sm opacity-90" />
+                  )}
+                </div>
+              ) : (
+                <div 
+                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file && file.type.startsWith("image/")) {
+                      const reader = new FileReader();
+                      reader.onload = (e) => {
+                        if (e.target?.result) setBannerUrl(e.target.result as string);
+                      };
+                      reader.readAsDataURL(file);
+                    }
+                  }}
+                  className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-4 transition-colors ${isDragging ? "border-blue-500 bg-blue-50/50" : "border-slate-300 bg-slate-50 hover:bg-slate-100"}`}
+                >
+                  <input 
+                    type="file" 
+                    accept="image/*" 
+                    className="hidden" 
+                    id="banner-upload"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file && file.type.startsWith("image/")) {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                          if (e.target?.result) setBannerUrl(e.target.result as string);
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                  />
+                  
+                  {bannerUrl && bannerUrl.startsWith("data:image") ? (
+                    <div className="w-full relative group">
+                      <img src={bannerUrl} alt="Preview" className="h-40 w-full object-cover rounded-lg shadow-sm" />
+                      <label htmlFor="banner-upload" className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg cursor-pointer">
+                        <span className="text-white font-bold text-sm bg-black/40 px-3 py-1.5 rounded-lg backdrop-blur-sm">Change Image</span>
+                      </label>
+                    </div>
+                  ) : (
+                    <label htmlFor="banner-upload" className="text-slate-500 text-sm font-medium py-8 flex flex-col items-center justify-center cursor-pointer w-full h-full">
+                      <svg className="w-10 h-10 mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                      <span className="text-blue-600 font-bold hover:underline mb-1">Click to upload</span> or drag and drop
+                      <span className="text-xs text-slate-400 mt-2 font-normal">PNG, JPG, WEBP up to 5MB</span>
+                    </label>
+                  )}
+                </div>
               )}
             </div>
           </div>
