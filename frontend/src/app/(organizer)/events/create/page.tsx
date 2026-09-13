@@ -30,18 +30,16 @@ export default function CreateEventPage() {
     }
     setIsUploading(true);
     try {
-      const token = typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/events/upload-signature`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!res.ok) throw new Error("Failed to get signature");
+      const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+      const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
       
-      const { timestamp, signature, cloudName, apiKey } = await res.json();
+      if (!cloudName || !uploadPreset) {
+        throw new Error("Cloudinary config missing. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET in .env.local");
+      }
+
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("api_key", apiKey);
-      formData.append("timestamp", timestamp);
-      formData.append("signature", signature);
+      formData.append("upload_preset", uploadPreset);
       formData.append("folder", "event_banners");
 
       const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
@@ -55,9 +53,9 @@ export default function CreateEventPage() {
       } else {
         throw new Error(data.error?.message || "Upload failed");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Upload error", error);
-      alert("Failed to upload image. Please try again.");
+      alert(error.message || "Failed to upload image. Please try again.");
     } finally {
       setIsUploading(false);
     }
