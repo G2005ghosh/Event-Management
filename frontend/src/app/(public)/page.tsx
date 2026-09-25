@@ -393,13 +393,6 @@ export default function HomePage() {
                   );
                 })}
               </div>
-                      <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           </div>
         </div>
