@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { EventItem } from "@/types/event";
+import { useState, useEffect } from "react";
 
 function formatDateRange(start: string, end: string) {
   const s = new Date(start);
@@ -15,7 +16,7 @@ function formatDateRange(start: string, end: string) {
 function lowestPrice(event: EventItem) {
   if (!event.ticketTiers?.length) return "Free";
   const min = Math.min(...event.ticketTiers.map((t) => t.price));
-  return min === 0 ? "Free" : `Rs ${min.toLocaleString("en-IN")}`;
+  return min === 0 ? "Free" : `₹${min.toLocaleString("en-IN")}`;
 }
 
 function daysUntil(date: string) {
@@ -39,6 +40,13 @@ const CATEGORY_ICONS: Record<string, string> = {
   b2b: "M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0",
 };
 
+// Mock Avatars for FOMO feature
+const MOCK_AVATARS = [
+  "https://i.pravatar.cc/100?img=1",
+  "https://i.pravatar.cc/100?img=12",
+  "https://i.pravatar.cc/100?img=33",
+];
+
 export default function EventCard({ event, index = 0 }: { event: EventItem; index?: number }) {
   const gradient = CATEGORY_COLORS[event.category] ?? "from-slate-600 to-slate-700";
   const iconPath = CATEGORY_ICONS[event.category] ?? CATEGORY_ICONS.conference;
@@ -47,6 +55,36 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
   const totalSeats = event.ticketTiers?.reduce((s, t) => s + t.quantityTotal, 0) ?? 0;
   const soldSeats = event.ticketTiers?.reduce((s, t) => s + t.quantitySold, 0) ?? 0;
   const fillPct = totalSeats > 0 ? Math.min((soldSeats / totalSeats) * 100, 100) : 0;
+  const isSellingFast = fillPct > 80;
+
+  const [isSaved, setIsSaved] = useState(false);
+  const [animateHeart, setAnimateHeart] = useState(false);
+
+  useEffect(() => {
+    const savedEvents = JSON.parse(localStorage.getItem("saved_events") || "[]");
+    if (savedEvents.includes(event.id)) {
+      setIsSaved(true);
+    }
+  }, [event.id]);
+
+  const toggleSave = (e: React.MouseEvent) => {
+    e.preventDefault(); // Stop navigation
+    e.stopPropagation();
+    
+    setAnimateHeart(true);
+    setTimeout(() => setAnimateHeart(false), 300);
+
+    const savedEvents = JSON.parse(localStorage.getItem("saved_events") || "[]");
+    if (isSaved) {
+      const filtered = savedEvents.filter((id: string) => id !== event.id);
+      localStorage.setItem("saved_events", JSON.stringify(filtered));
+      setIsSaved(false);
+    } else {
+      savedEvents.push(event.id);
+      localStorage.setItem("saved_events", JSON.stringify(savedEvents));
+      setIsSaved(true);
+    }
+  };
 
   return (
     <Link
@@ -56,7 +94,7 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
                  hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/10 hover:border-blue-200/80"
       style={{ animationDelay: `${index * 80}ms` }}
     >
-      <div className="relative h-52 w-full overflow-hidden bg-slate-100">
+      <div className="relative h-56 w-full overflow-hidden bg-slate-100">
         {event.bannerUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -66,16 +104,17 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <div className={`h-20 w-20 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center opacity-30`}>
-              <svg className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+            <div className={`h-24 w-24 rounded-3xl bg-gradient-to-br ${gradient} flex items-center justify-center opacity-30`}>
+              <svg className="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" d={iconPath} />
               </svg>
             </div>
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30 opacity-80 group-hover:opacity-60 transition-opacity duration-500" />
 
+        {/* Top Left: Category */}
         <div className="absolute top-3.5 left-3.5 flex items-center gap-2 z-10">
           <span className={`inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r ${gradient} px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg`}>
             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -85,13 +124,30 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
           </span>
         </div>
 
-        <div className="absolute top-3.5 right-3.5 z-10">
+        {/* Top Right: Save Button & Countdown */}
+        <div className="absolute top-3.5 right-3.5 z-20 flex flex-col items-end gap-2">
+          <button 
+            onClick={toggleSave}
+            className="h-8 w-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/40 transition-all border border-white/30 group/btn"
+          >
+            <svg 
+              className={`h-4 w-4 transition-all duration-300 ${isSaved ? "text-rose-500 fill-rose-500" : "text-white"} ${animateHeart ? "scale-150" : "scale-100 group-hover/btn:scale-110"}`} 
+              fill={isSaved ? "currentColor" : "none"} 
+              viewBox="0 0 24 24" 
+              stroke={isSaved ? "none" : "currentColor"}
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+          </button>
+          
           <span className="rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[10px] font-bold text-slate-700 shadow-sm">
             {countdown}
           </span>
         </div>
 
-        <div className="absolute bottom-3.5 right-3.5 z-10">
+        {/* Bottom Left: Price (Moved from right to left) */}
+        <div className="absolute bottom-3.5 left-3.5 z-10">
           <span className={`rounded-xl px-3.5 py-1.5 text-xs font-black shadow-lg ${
             isFree
               ? "bg-emerald-500 text-white"
@@ -102,15 +158,15 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-blue-600 mb-2">
+      <div className="flex flex-1 flex-col p-5 bg-white">
+        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-600 mb-2">
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 9v7.5" />
           </svg>
           {formatDateRange(event.startDate, event.endDate)}
         </div>
 
-        <h3 className="text-lg font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors duration-300">
+        <h3 className="text-lg font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-indigo-600 transition-colors duration-300">
           {event.title}
         </h3>
 
@@ -135,43 +191,34 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
 
         <div className="flex-1" />
 
-        {totalSeats > 0 && (
-          <div className="mt-4 mb-1">
-            <div className="flex justify-between items-center mb-1.5">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                {soldSeats} / {totalSeats} booked
-              </span>
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${
-                fillPct > 80 ? "text-rose-500" : fillPct > 50 ? "text-amber-500" : "text-emerald-500"
-              }`}>
-                {fillPct > 90 ? "Almost full" : fillPct > 50 ? "Filling fast" : "Available"}
+        {/* Social Proof & FOMO Section */}
+        {soldSeats > 0 ? (
+          <div className="mt-5 flex items-center justify-between">
+            <div className="flex items-center">
+              <div className="flex -space-x-2 mr-2">
+                {MOCK_AVATARS.map((src, i) => (
+                  <img key={i} src={src} alt="Attendee" className="w-6 h-6 rounded-full border-2 border-white" />
+                ))}
+              </div>
+              <span className="text-[10px] font-bold text-slate-500">
+                +{soldSeats} attending
               </span>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-1000 ease-out ${
-                  fillPct > 80 ? "bg-gradient-to-r from-rose-500 to-red-500" : fillPct > 50 ? "bg-gradient-to-r from-amber-400 to-orange-400" : "bg-gradient-to-r from-emerald-400 to-teal-400"
-                }`}
-                style={{ width: `${fillPct}%` }}
-              />
-            </div>
+            {isSellingFast && (
+              <span className="relative flex items-center justify-center px-2 py-1">
+                <span className="absolute inset-0 bg-rose-100 rounded-lg opacity-80 animate-ping"></span>
+                <span className="relative text-[9px] font-black uppercase text-rose-600 bg-rose-100 px-2 py-1 rounded-lg">
+                  Selling Fast
+                </span>
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="mt-5 flex items-center text-[10px] font-bold text-slate-400">
+            Be the first to register!
           </div>
         )}
 
-        <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-            </svg>
-            {event.ticketTiers?.length || 0} Ticket Tier{(event.ticketTiers?.length ?? 0) !== 1 ? "s" : ""}
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 group-hover:gap-2 transition-all duration-300">
-            View Event
-            <svg className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-            </svg>
-          </span>
-        </div>
       </div>
     </Link>
   );
