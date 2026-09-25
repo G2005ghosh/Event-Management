@@ -4,6 +4,54 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { fetchEvents } from "@/lib/api";
 
+const HERO_TICKETS = [
+  {
+    type: "VIP ACCESS",
+    id: "#GH-2026",
+    title: "Sunburn Festival",
+    location: "Vagator Beach, Goa",
+    date: "Dec 27, 2026",
+    time: "16:00 IST",
+    admit: "1 Person",
+    gradient: "from-blue-600 via-indigo-600 to-violet-600",
+    badge1Label: "Payment",
+    badge1Value: "Confirmed",
+    badge2Subtitle: "Streaming Now",
+    badge2Title: "Tech Summit Live",
+    badge2IconBg: "bg-blue-500",
+  },
+  {
+    type: "EARLY BIRD",
+    id: "#BLR-332",
+    title: "React India Summit",
+    location: "Whitefield, Bengaluru",
+    date: "Nov 15, 2026",
+    time: "09:00 IST",
+    admit: "2 Persons",
+    gradient: "from-emerald-600 via-teal-600 to-cyan-600",
+    badge1Label: "Seats",
+    badge1Value: "Secured",
+    badge2Subtitle: "Session",
+    badge2Title: "React 19 Deep Dive",
+    badge2IconBg: "bg-emerald-500",
+  },
+  {
+    type: "FRONT ROW",
+    id: "#DEL-991",
+    title: "Arijit Singh Live",
+    location: "JLN Stadium, Delhi",
+    date: "Feb 14, 2027",
+    time: "20:00 IST",
+    admit: "2 Persons",
+    gradient: "from-rose-600 via-pink-600 to-fuchsia-600",
+    badge1Label: "Status",
+    badge1Value: "Sold Out",
+    badge2Subtitle: "Merch",
+    badge2Title: "VIP Kit Included",
+    badge2IconBg: "bg-rose-500",
+  }
+];
+
 const STATS = [
   { value: "50K+", label: "Events Hosted", icon: "M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" },
   { value: "2.4M+", label: "Tickets Sold", icon: "M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" },
@@ -30,6 +78,7 @@ export default function HomePage() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [featuredEvents, setFeaturedEvents] = useState<any[]>([]);
   const [scrollY, setScrollY] = useState(0);
+  const [ticketIdx, setTicketIdx] = useState(0);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,9 +98,15 @@ export default function HomePage() {
 
     window.addEventListener("mousemove", onMouse, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
+
+    const ticketInterval = setInterval(() => {
+      setTicketIdx(prev => (prev + 1) % HERO_TICKETS.length);
+    }, 4000);
+
     return () => {
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("scroll", onScroll);
+      clearInterval(ticketInterval);
     };
   }, []);
 
@@ -231,100 +286,120 @@ export default function HomePage() {
                 style={{ transform: "translateZ(-40px)" }}
               />
 
-              {/* Main Ticket Card */}
-              <div
-                className="absolute inset-12 rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col backface-hidden"
-                style={{
-                  transform: "translateZ(60px)",
-                  animation: "floatSlow 6s ease-in-out infinite",
-                  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 80px rgba(59, 130, 246, 0.1)"
-                }}
+              {/* Main Ticket Card Carousel */}
+              <div 
+                className="absolute inset-0 preserve-3d transition-transform duration-1000 ease-in-out"
+                style={{ transform: `rotateX(${ticketIdx * -120}deg)` }}
               >
-                <div className="h-44 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 p-6 flex flex-col justify-between text-white relative overflow-hidden">
-                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-                  <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -translate-y-16 translate-x-16" />
-                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-400/20 rounded-full blur-2xl translate-y-10 -translate-x-10" />
+                {HERO_TICKETS.map((t, idx) => {
+                  return (
+                    <div 
+                      key={t.id} 
+                      className="absolute inset-0 preserve-3d"
+                      style={{ transform: `rotateX(${idx * 120}deg) translateZ(80px)` }}
+                    >
+                      <div
+                        className="absolute inset-12 rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col backface-hidden"
+                        style={{
+                          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 80px rgba(59, 130, 246, 0.1)"
+                        }}
+                      >
+                        <div className={`h-44 bg-gradient-to-br ${t.gradient} p-6 flex flex-col justify-between text-white relative overflow-hidden transition-colors duration-1000`}>
+                          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                          <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -translate-y-16 translate-x-16" />
+                          <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-400/20 rounded-full blur-2xl translate-y-10 -translate-x-10" />
 
-                  <div className="flex justify-between items-start z-10">
-                    <span className="bg-white/25 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                      VIP ACCESS
-                    </span>
-                    <span className="text-white/80 text-sm font-mono">#GH-2026</span>
-                  </div>
-                  <div className="z-10">
-                    <h3 className="text-2xl font-black mb-1">Sunburn Festival</h3>
-                    <p className="text-sm text-blue-100 font-medium">Vagator Beach, Goa</p>
-                  </div>
-                </div>
+                          <div className="flex justify-between items-start z-10">
+                            <span className="bg-white/25 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                              {t.type}
+                            </span>
+                            <span className="text-white/80 text-sm font-mono">{t.id}</span>
+                          </div>
+                          <div className="z-10">
+                            <h3 className="text-2xl font-black mb-1">{t.title}</h3>
+                            <p className="text-sm text-blue-100 font-medium">{t.location}</p>
+                          </div>
+                        </div>
 
-                <div className="flex-1 p-6 bg-white relative">
-                  <div className="absolute left-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 -translate-x-3 -translate-y-3" />
-                  <div className="absolute right-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 translate-x-3 -translate-y-3" />
-                  <div className="border-t-2 border-dashed border-slate-200 absolute top-0 left-6 right-6" />
+                        <div className="flex-1 p-6 bg-white relative">
+                          <div className="absolute left-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 -translate-x-3 -translate-y-3" />
+                          <div className="absolute right-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 translate-x-3 -translate-y-3" />
+                          <div className="border-t-2 border-dashed border-slate-200 absolute top-0 left-6 right-6" />
 
-                  <div className="flex justify-between items-center mt-3">
-                    <div>
-                      <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Date</p>
-                      <p className="font-bold text-slate-900 text-lg">Dec 27, 2026</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Time</p>
-                      <p className="font-bold text-slate-900 text-lg">16:00 IST</p>
-                    </div>
-                  </div>
+                          <div className="flex justify-between items-center mt-3">
+                            <div>
+                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Date</p>
+                              <p className="font-bold text-slate-900 text-lg">{t.date}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Time</p>
+                              <p className="font-bold text-slate-900 text-lg">{t.time}</p>
+                            </div>
+                          </div>
 
-                  <div className="flex items-center gap-4 mt-8">
-                    <div className="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl p-2 shadow-inner">
-                      <div className="w-full h-full bg-[url('https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg')] bg-cover opacity-70" />
+                          <div className="flex items-center gap-4 mt-8">
+                            <div className="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl p-2 shadow-inner">
+                              <div className="w-full h-full bg-[url('https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg')] bg-cover opacity-70" />
+                            </div>
+                            <div>
+                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Admit</p>
+                              <p className="text-2xl font-black text-slate-900">{t.admit}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Floating badge 1 */}
+                      <div
+                        className="absolute top-4 right-[-30px] w-36 rounded-2xl bg-white shadow-2xl border border-slate-100 p-4"
+                        style={{
+                          transform: "translateZ(100px) rotate(-8deg)",
+                          animation: "floatSlow 5s ease-in-out infinite 0.5s"
+                        }}
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center mb-3 shadow-lg">
+                          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/>
+                          </svg>
+                        </div>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.badge1Label}</p>
+                        <p className="font-black text-slate-900">{t.badge1Value}</p>
+                      </div>
+
+                      {/* Floating badge 2 */}
+                      <div
+                        className="absolute bottom-16 left-[-50px] w-44 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 shadow-2xl p-4 text-white"
+                        style={{
+                          transform: "translateZ(120px) rotate(6deg)",
+                          animation: "floatSlow 7s ease-in-out infinite 1s"
+                        }}
+                      >
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className={`w-10 h-10 rounded-xl ${t.badge2IconBg} flex items-center justify-center shadow-lg transition-colors duration-1000`}>
+                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.badge2Subtitle}</p>
+                            <p className="font-bold">{t.badge2Title}</p>
+                          </div>
+                        </div>
+                        <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                          <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Admit</p>
-                      <p className="text-2xl font-black text-slate-900">1 Person</p>
-                    </div>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
-
-              {/* Floating badge 1 */}
-              <div
-                className="absolute top-4 right-[-30px] w-36 rounded-2xl bg-white shadow-2xl border border-slate-100 p-4"
-                style={{
-                  transform: "translateZ(100px) rotate(-8deg)",
-                  animation: "floatSlow 5s ease-in-out infinite 0.5s"
-                }}
-              >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center mb-3 shadow-lg">
-                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/>
-                  </svg>
-                </div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Payment</p>
-                <p className="font-black text-slate-900">Confirmed</p>
-              </div>
-
-              {/* Floating badge 2 */}
-              <div
-                className="absolute bottom-16 left-[-50px] w-44 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 shadow-2xl p-4 text-white"
-                style={{
-                  transform: "translateZ(120px) rotate(6deg)",
-                  animation: "floatSlow 7s ease-in-out infinite 1s"
-                }}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center shadow-lg">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                    </svg>
+                      <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Streaming Now</p>
-                    <p className="font-bold">Tech Summit Live</p>
-                  </div>
-                </div>
-                <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
-                </div>
-              </div>
+                );
+              })()}
             </div>
           </div>
         </div>
