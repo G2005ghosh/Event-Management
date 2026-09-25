@@ -1443,7 +1443,7 @@ function PaymentsTab() {
             <option value="failed">Failed</option>
           </select>
         </div>
-        <button onClick={refetch} className="rounded-xl bg-blue-50 text-blue-700 px-4 py-2.5 text-sm font-bold hover:bg-blue-100 transition-colors">
+        <button onClick={() => refetch(false)} className="rounded-xl bg-blue-50 text-blue-700 px-4 py-2.5 text-sm font-bold hover:bg-blue-100 transition-colors">
           Refresh
         </button>
       </div>
