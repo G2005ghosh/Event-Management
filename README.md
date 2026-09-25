@@ -107,17 +107,31 @@ npm run dev
 
 ---
 
-## 🔑 Test Credentials
+## 📁 Project Structure
 
-To explore the different dashboards, use the following local testing credentials:
+Gatherly is organized as a monorepo containing the frontend, backend, and shared packages:
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin@gatherly.events` | `password123` |
-| **Organizer** | `organizer@gatherly.events` | `password123` |
-| **Attendee** | `ghoshsoubhadra@gmail.com` | `password` |
-
-*(Note: Navigate to the `/login` route to access the platform using these accounts.)*
+```text
+gatherly/
+├── backend/               # Node.js / NestJS Core API
+│   ├── prisma/            # Database schema & migrations
+│   └── src/
+│       ├── admin/         # Admin routes & controllers
+│       ├── auth/          # Authentication & JWT logic
+│       ├── events/        # Event management logic
+│       ├── registrations/ # Ticketing & checkout logic
+│       └── users/         # User profile management
+├── frontend/              # Next.js 16 Application
+│   ├── public/            # Static assets
+│   └── src/
+│       ├── app/           # App Router (Pages, Layouts, API proxy)
+│       ├── components/    # Reusable React UI components
+│       ├── hooks/         # Custom React hooks
+│       ├── lib/           # Utility functions & API clients
+│       └── types/         # Frontend TypeScript interfaces
+└── packages/              # Shared Monorepo Packages
+    └── types/             # Shared TypeScript types for API contracts
+```
 
 ---
 
