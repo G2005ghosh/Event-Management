@@ -287,17 +287,23 @@ export default function HomePage() {
               />
 
               {/* Main Ticket Card Carousel */}
-              <div 
-                className="absolute inset-0 preserve-3d transition-transform duration-1000 ease-in-out"
-                style={{ transform: `rotateX(${ticketIdx * -120}deg)` }}
-              >
+              <div className="absolute inset-0 preserve-3d">
                 {HERO_TICKETS.map((t, idx) => {
+                  let offset = 0;
+                  if (idx === ticketIdx) offset = 0;
+                  else if (idx === (ticketIdx + 1) % HERO_TICKETS.length) offset = 100;
+                  else offset = -100;
+                  
                   return (
-                    <div 
-                      key={t.id} 
-                      className="absolute inset-0 preserve-3d"
-                      style={{ transform: `rotateX(${idx * 120}deg) translateZ(80px)` }}
-                    >
+                      <div 
+                        key={t.id} 
+                        className="absolute inset-0 preserve-3d transition-all duration-1000 ease-in-out"
+                        style={{ 
+                          transform: `translateX(${offset}%)`, 
+                          opacity: offset === 0 ? 1 : 0,
+                          pointerEvents: offset === 0 ? 'auto' : 'none'
+                        }}
+                      >
                       <div
                         className="absolute inset-12 rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col backface-hidden"
                         style={{
@@ -389,8 +395,8 @@ export default function HomePage() {
                           <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
                         </div>
                       </div>
-                    </div>
-                  );
+                      </div>
+                    );
                 })}
               </div>
             </div>
