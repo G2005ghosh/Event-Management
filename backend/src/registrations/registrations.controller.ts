@@ -8,8 +8,14 @@ export class RegistrationsController {
 
   @Post("create-order")
   @UseGuards(JwtAuthGuard)
-  createOrder(@Req() req: any, @Body() dto: { amount: number; currency: string }) {
-    return this.registrationsService.createRazorpayOrder(dto.amount, dto.currency);
+  createOrder(@Req() req: any, @Body() dto: { amount: number; currency: string; eventId: string; ticketTierId: string }) {
+    return this.registrationsService.createRazorpayOrder(dto.amount, dto.currency, dto.eventId, dto.ticketTierId, req.user.id);
+  }
+
+  @Post("webhook")
+  async handleWebhook(@Req() req: any, @Body() body: any) {
+    const signature = req.headers["x-razorpay-signature"];
+    return this.registrationsService.handleRazorpayWebhook(signature, body);
   }
 
   @Post("verify-payment")
@@ -33,6 +39,12 @@ export class RegistrationsController {
   @UseGuards(JwtAuthGuard)
   register(@Req() req: any, @Body() dto: { eventId: string; ticketTierId: string }) {
     return this.registrationsService.register(req.user.id, dto);
+  }
+
+  @Post("check-in")
+  @UseGuards(JwtAuthGuard)
+  checkIn(@Body() dto: { qrCodeToken: string; eventId: string }) {
+    return this.registrationsService.checkIn(dto.qrCodeToken, dto.eventId);
   }
 
   @Get("my")

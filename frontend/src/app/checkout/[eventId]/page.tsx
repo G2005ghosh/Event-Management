@@ -26,19 +26,44 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
-  // Load Razorpay Script dynamically
+  // ── Load Razorpay only if not already injected by event detail page ──
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
+    if (!document.querySelector('script[src*="razorpay"]')) {
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.async = true;
+      document.body.appendChild(script);
+    }
   }, []);
 
   useEffect(() => {
-    fetchEventById(resolvedParams.eventId).then((data) => {
+    const eventId = resolvedParams.eventId;
+
+    // ── Try sessionStorage cache first (populated by event detail page) ──
+    try {
+      const cached = sessionStorage.getItem(`event_${eventId}`);
+      if (cached) {
+        const data = JSON.parse(cached);
+        setEvent(data);
+        setSelectedTierId(initialTierId || data.ticketTiers?.[0]?.id || "");
+        setLoading(false);
+        // Still fetch in background to keep data fresh
+        fetchEventById(eventId).then((fresh) => {
+          if (fresh) {
+            setEvent(fresh);
+            sessionStorage.setItem(`event_${eventId}`, JSON.stringify(fresh));
+          }
+        }).catch(() => {});
+        return;
+      }
+    } catch {}
+
+    // ── No cache — fetch from API ──
+    fetchEventById(eventId).then((data) => {
       setEvent(data);
-      if (data && data.ticketTiers?.length > 0) {
+      if (data?.ticketTiers?.length > 0) {
         setSelectedTierId(initialTierId || data.ticketTiers[0].id);
+        try { sessionStorage.setItem(`event_${eventId}`, JSON.stringify(data)); } catch {}
       }
       setLoading(false);
     });
@@ -88,7 +113,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
         const data = await registerForEvent(event.id, selectedTier.id);
         setConfirmedBooking({
           ref: data.id.substring(0, 8).toUpperCase(),
-          qrToken: "TKT-" + data.id.substring(0, 12).toUpperCase(),
+          qrToken: data.qrCodeToken,
           tierName: selectedTier.name,
           ticketCount: ticketCount,
           attendeeName,
@@ -104,7 +129,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
       }
 
       // Paid Ticket - Create Razorpay Order
-      const order = await createRazorpayOrder(grandTotal, selectedTier.currency);
+      const order = await createRazorpayOrder(grandTotal, selectedTier.currency, event.id, selectedTier.id);
       
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -148,7 +173,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
 
             setConfirmedBooking({
               ref: regData.id.substring(0, 8).toUpperCase(),
-              qrToken: "TKT-" + regData.id.substring(0, 12).toUpperCase(),
+              qrToken: regData.qrCodeToken,
               tierName: selectedTier.name,
               ticketCount: ticketCount,
               attendeeName,
@@ -270,8 +295,8 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
         {event.bannerUrl && (
           <div className="absolute inset-0 z-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover opacity-40 scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-900/60 via-slate-900/80 to-slate-900 z-10"></div>
+            <img src={event.bannerUrl} alt={event.title} className="w-full h-full object-cover opacity-90 scale-105" />
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-900/30 via-slate-900/50 to-slate-900/90 z-10"></div>
           </div>
         )}
         

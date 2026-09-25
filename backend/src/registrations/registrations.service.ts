@@ -16,13 +16,18 @@ export class RegistrationsService {
     }
   }
 
-  async createRazorpayOrder(amount: number, currency: string) {
+  async createRazorpayOrder(amount: number, currency: string, eventId: string, ticketTierId: string, userId: string) {
     if (!this.razorpay) throw new InternalServerErrorException("Razorpay is not configured");
     
     const options = {
       amount: Math.round(amount * 100), // convert to paise / smallest unit
       currency,
       receipt: `rcpt_${Date.now()}`,
+      notes: {
+        eventId,
+        ticketTierId,
+        userId
+      }
     };
     
     try {
@@ -34,7 +39,86 @@ export class RegistrationsService {
     }
   }
 
+  async handleRazorpayWebhook(signature: string, body: any) {
+    if (!process.env.RAZORPAY_WEBHOOK_SECRET) {
+      console.error("RAZORPAY_WEBHOOK_SECRET is missing");
+      throw new InternalServerErrorException("Webhook secret not configured");
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+      .update(JSON.stringify(body))
+      .digest("hex");
+
+    if (expectedSignature !== signature) {
+      throw new BadRequestException("Invalid webhook signature");
+    }
+
+    if (body.event === "payment.captured") {
+      const paymentEntity = body.payload.payment.entity;
+      const orderId = paymentEntity.order_id;
+      const notes = paymentEntity.notes;
+
+      if (!notes || !notes.eventId || !notes.ticketTierId || !notes.userId) {
+        return { status: "ignored", reason: "missing notes" };
+      }
+
+      // Check if registration already exists (e.g. from frontend verifyPaymentAndRegister)
+      // Since we don't store orderId on the registration directly right now, we check by user + event + tier.
+      // But actually, verifyPaymentAndRegister creates the Payment and Registration. Let's see if we can find it.
+      // To be safe, we'll try to find a payment with this providerPaymentId. Wait, currently verifyPaymentAndRegister doesn't store providerPaymentId = orderId. Let's update that next.
+      const existingPayment = await this.prisma.payment.findFirst({
+        where: { providerPaymentId: orderId }
+      });
+
+      if (existingPayment) {
+        return { status: "already_processed" };
+      }
+
+      // Create Registration via webhook
+      const reg = await this.prisma.registration.create({
+        data: {
+          eventId: notes.eventId,
+          ticketTierId: notes.ticketTierId,
+          userId: notes.userId,
+          status: "confirmed"
+        },
+      });
+
+      await this.prisma.payment.create({
+        data: {
+          registrationId: reg.id,
+          amount: paymentEntity.amount / 100, // convert back from paise
+          currency: paymentEntity.currency,
+          status: "completed",
+          providerPaymentId: orderId
+        },
+      });
+
+      await this.prisma.ticketTier.update({
+        where: { id: notes.ticketTierId },
+        data: { quantitySold: { increment: 1 } },
+      });
+
+      return { status: "success" };
+    }
+
+    return { status: "ignored" };
+  }
+
   async verifyPaymentAndRegister(userId: string, dto: { eventId: string; ticketTierId: string; razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; amount: number; currency: string }) {
+    // Check if webhook already processed it
+    const existingPayment = await this.prisma.payment.findFirst({
+      where: { providerPaymentId: dto.razorpay_order_id }
+    });
+
+    if (existingPayment) {
+      return this.prisma.registration.findUnique({
+        where: { id: existingPayment.registrationId },
+        include: { event: true, ticketTier: true, payment: true },
+      });
+    }
+
     const tier = await this.prisma.ticketTier.findUnique({ where: { id: dto.ticketTierId } });
     if (!tier) throw new NotFoundException("Ticket tier not found");
     if (tier.quantitySold >= tier.quantityTotal) throw new BadRequestException("Tickets sold out");
@@ -55,6 +139,7 @@ export class RegistrationsService {
         eventId: dto.eventId,
         ticketTierId: dto.ticketTierId,
         userId,
+        status: "confirmed"
       },
     });
 
@@ -64,6 +149,7 @@ export class RegistrationsService {
         amount: dto.amount,
         currency: dto.currency,
         status: "completed",
+        providerPaymentId: dto.razorpay_order_id,
       },
     });
 
@@ -112,6 +198,19 @@ export class RegistrationsService {
         payment: true,
       },
       orderBy: { createdAt: "desc" },
+    });
+  }
+
+  async checkIn(qrCodeToken: string, eventId: string) {
+    const reg = await this.prisma.registration.findUnique({ where: { qrCodeToken } });
+    if (!reg) throw new NotFoundException("Invalid ticket");
+    if (reg.eventId !== eventId) throw new BadRequestException("Ticket is not for this event");
+    if (reg.checkedInAt) throw new BadRequestException("Ticket already checked in");
+
+    return this.prisma.registration.update({
+      where: { id: reg.id },
+      data: { checkedInAt: new Date() },
+      include: { user: { select: { name: true, email: true } }, ticketTier: { select: { name: true } } }
     });
   }
 

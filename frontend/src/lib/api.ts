@@ -117,8 +117,8 @@ export async function getOrganizerStats() {
 
 // --- Registrations --------------------------------------------------
 
-export async function createRazorpayOrder(amount: number, currency: string) {
-  const { data } = await api.post("/registrations/create-order", { amount, currency });
+export async function createRazorpayOrder(amount: number, currency: string, eventId: string, ticketTierId: string) {
+  const { data } = await api.post("/registrations/create-order", { amount, currency, eventId, ticketTierId });
   return data;
 }
 
@@ -137,6 +137,11 @@ export async function verifyRazorpayPayment(payload: {
 
 export async function registerForEvent(eventId: string, ticketTierId: string) {
   const { data } = await api.post("/registrations", { eventId, ticketTierId });
+  return data;
+}
+
+export async function scanTicket(qrCodeToken: string, eventId: string) {
+  const { data } = await api.post("/registrations/check-in", { qrCodeToken, eventId });
   return data;
 }
 
