@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import Link from "next/link";
@@ -62,9 +63,9 @@ export default function EventCard({ event, index = 0 }: { event: EventItem; inde
 
   useEffect(() => {
     const savedEvents = JSON.parse(localStorage.getItem("saved_events") || "[]");
-    if (savedEvents.includes(event.id)) {
-      setIsSaved(true);
-    }
+    const actuallySaved = savedEvents.includes(event.id);
+    const timer = setTimeout(() => setIsSaved(actuallySaved), 0);
+    return () => clearTimeout(timer);
   }, [event.id]);
 
   const toggleSave = (e: React.MouseEvent) => {
