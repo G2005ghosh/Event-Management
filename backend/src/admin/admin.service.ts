@@ -274,7 +274,24 @@ export class AdminService {
     return event;
   }
 
+  /* ── Payments (attendee → platform) ── */
+  async getPayments() {
+    return this.prisma.payment.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        registration: {
+          include: {
+            event: { select: { title: true, slug: true } },
+            ticketTier: { select: { name: true } },
+            user: { select: { name: true, email: true } },
+          },
+        },
+      },
+    });
+  }
+
   /* ── Payouts ── */
+
   async getPayouts(status?: string) {
     const where = status && status !== "all" ? { status } : {};
     return this.prisma.payout.findMany({

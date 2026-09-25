@@ -99,6 +99,12 @@ export class AdminController {
     return this.adminService.adminDeleteEvent(req.user.id, id);
   }
 
+  /* ── Payments (attendee → platform) ── */
+  @Get("payments")
+  getPayments() {
+    return this.adminService.getPayments();
+  }
+
   /* ── Payouts ── */
   @Get("payouts")
   getPayouts(@Query("status") status?: string) {

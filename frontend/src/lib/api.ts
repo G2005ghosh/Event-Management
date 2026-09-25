@@ -158,3 +158,32 @@ export async function cancelRegistration(id: string) {
   const { data } = await api.delete(`/registrations/${id}`);
   return data;
 }
+
+// --- Admin Payouts ---------------------------------------------------
+
+export async function getAdminPayouts(status?: string) {
+  const params = status && status !== "all" ? { status } : {};
+  const { data } = await api.get("/admin/payouts", { params });
+  return data;
+}
+
+export async function getAdminPayments() {
+  const { data } = await api.get("/admin/payments");
+  return data;
+}
+
+export async function createAdminPayout(organizerId: string, amount: number) {
+  const { data } = await api.post("/admin/payouts", { organizerId, amount });
+  return data;
+}
+
+export async function processAdminPayout(id: string) {
+  const { data } = await api.put(`/admin/payouts/${id}/process`);
+  return data;
+}
+
+export async function rejectAdminPayout(id: string) {
+  const { data } = await api.put(`/admin/payouts/${id}/reject`);
+  return data;
+}
+

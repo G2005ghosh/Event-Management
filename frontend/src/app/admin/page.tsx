@@ -34,6 +34,7 @@ interface OrgRow {
 }
 interface EventRow { id: string; title: string; status: string; category: string; createdAt: string; organizer: { user: { name: string } }; _count: { registrations: number } }
 interface PayoutRow { id: string; reference?: string; amount: number; currency: string; method: string; period?: string; status: string; createdAt: string; completedAt?: string | null; organizer: { companyName: string; user: { name: string; email: string } } }
+interface PaymentRow { id: string; amount: number; currency: string; status: string; providerPaymentId?: string; createdAt: string; registration: { event: { title: string; slug: string }; ticketTier: { name: string }; user: { name: string; email: string } } }
 interface AuditRow  { id: string; action: string; targetId: string | null; details: string | null; createdAt: string; admin: { name: string; email: string } }
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
@@ -92,7 +93,7 @@ function KpiCard({ label, value, sub, color }: { label: string; value: string | 
 }
 
 /* ── Tabs ── */
-const TABS = ["Dashboard", "Users", "Organizers", "Events", "Payouts", "Audit Logs"] as const;
+const TABS = ["Dashboard", "Users", "Organizers", "Events", "Payments", "Payouts", "Audit Logs"] as const;
 type Tab = typeof TABS[number];
 
 /* ── Dashboard Tab ── */
@@ -1392,6 +1393,118 @@ function PayoutsTab() {
     </div>
   );
 }
+/* ── Payments Tab ── */
+function PaymentsTab() {
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const { data, loading, error, refetch } = useAdminFetch<PaymentRow[]>("admin/payments");
+
+  const fmtDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const fmt = (amt: number, cur: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(amt);
+
+  const filtered = (data || []).filter(p => {
+    const matchStatus = filter === "all" || p.status === filter;
+    const matchQuery = `${p.id} ${p.registration.user.name} ${p.registration.user.email} ${p.registration.event.title}`.toLowerCase().includes(search.toLowerCase());
+    return matchStatus && matchQuery;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
+        <div className="flex items-center gap-3 w-full max-w-md">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="Search by ID, User, or Event..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:bg-white transition-all"
+            />
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </span>
+          </div>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="rounded-xl border border-slate-200 bg-slate-50 py-2.5 px-4 text-sm outline-none focus:border-blue-500 font-medium text-slate-700"
+          >
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+        <button onClick={refetch} className="rounded-xl bg-blue-50 text-blue-700 px-4 py-2.5 text-sm font-bold hover:bg-blue-100 transition-colors">
+          Refresh
+        </button>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th className="px-6 py-4">Event & Attendee</th>
+                <th className="px-6 py-4">Amount</th>
+                <th className="px-6 py-4">Payment ID</th>
+                <th className="px-6 py-4">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {loading && Array(5).fill(0).map((_, i) => (
+                <tr key={i}>
+                  <td className="px-6 py-4"><Skeleton h="h-8" /></td>
+                  <td className="px-6 py-4"><Skeleton h="h-4 w-20" /></td>
+                  <td className="px-6 py-4"><Skeleton h="h-4 w-24" /></td>
+                  <td className="px-6 py-4"><Skeleton h="h-6 w-16" /></td>
+                </tr>
+              ))}
+              {error && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-12 text-center text-red-500">Error: {error}</td>
+                </tr>
+              )}
+              {!loading && !error && filtered.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-6 py-16 text-center text-slate-400">
+                    No payments found matching your criteria.
+                  </td>
+                </tr>
+              )}
+              {!loading && !error && filtered.map(payment => (
+                <tr key={payment.id} className="hover:bg-slate-50 transition-colors">
+                  <td className="px-6 py-4">
+                    <p className="font-bold text-slate-900">{payment.registration.event.title}</p>
+                    <p className="text-xs text-slate-500">{payment.registration.user.name} ({payment.registration.user.email})</p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">{fmtDate(payment.createdAt)}</p>
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="font-bold text-slate-900">{fmt(payment.amount, payment.currency)}</p>
+                    <p className="text-xs text-slate-500">{payment.registration.ticketTier.name}</p>
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="font-mono text-xs text-slate-600">{payment.providerPaymentId ?? "Manual"}</p>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                      payment.status === "completed" ? "bg-emerald-100 text-emerald-700" :
+                      payment.status === "pending" ? "bg-amber-100 text-amber-700" :
+                      "bg-slate-100 text-slate-700"
+                    }`}>
+                      {payment.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
 /* ── Audit Logs Tab ── */
 function AuditLogsTab() {
@@ -1586,6 +1699,7 @@ function AdminPageInner() {
         {tab === "Users"      && <UsersTab      key={`users-${refreshKey}`} />}
         {tab === "Organizers" && <OrganizersTab key={`organizers-${refreshKey}`} />}
         {tab === "Events"     && <EventsTab     key={`events-${refreshKey}`} />}
+        {tab === "Payments"   && <PaymentsTab   key={`payments-${refreshKey}`} />}
         {tab === "Payouts"    && <PayoutsTab    key={`payouts-${refreshKey}`} />}
         {tab === "Audit Logs" && <AuditLogsTab  key={`auditlogs-${refreshKey}`} />}
       </main>
