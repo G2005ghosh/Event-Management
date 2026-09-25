@@ -30,6 +30,38 @@ Gatherly is a premium, full-stack event management platform built with modern we
 
 ---
 
+## 🏗️ High-Level Architecture
+
+Gatherly follows a decoupled, highly-scalable modern web architecture. To maintain security and operational integrity, the specific database schemas, payment gateway internals, and proprietary microservices are abstracted below.
+
+```mermaid
+graph TD
+    Client["📱 Client\n(Browser / Mobile Web)"]
+    Proxy["⚡ Next.js Proxy\n(Turbopack & Edge Cache)"]
+    API["⚙️ Node.js Core API\n(Role-Based Access Control)"]
+    DB[("🗄️ Primary Data Store")]
+    Ext["💳 Payment & Comms\n(External Gateways)"]
+
+    Client -->|HTTP/2 & WebSockets| Proxy
+    Proxy -->|Sanitized REST Calls| API
+    API -->|ORM Transactions| DB
+    API -.->|Webhooks| Ext
+    
+    style Client fill:#f8fafc,stroke:#3b82f6,stroke-width:2px,color:#0f172a
+    style Proxy fill:#eff6ff,stroke:#6366f1,stroke-width:2px,color:#0f172a
+    style API fill:#eef2ff,stroke:#8b5cf6,stroke-width:2px,color:#0f172a
+    style DB fill:#faf5ff,stroke:#d946ef,stroke-width:2px,color:#0f172a
+    style Ext fill:#f1f5f9,stroke:#94a3b8,stroke-width:2px,stroke-dasharray: 5 5,color:#0f172a
+```
+
+### Flow Summary
+1. **Presentation Layer:** The Next.js frontend delivers static assets and handles all client-side state, 3D animations, and glassmorphic UI elements.
+2. **Proxy / Middleware:** All API requests pass through a secure Next.js proxy layer that handles initial request sanitation and routing.
+3. **Core API:** The Node.js backend processes business logic, enforces role-based security (Admin vs Organizer vs Attendee), and manages real-time event analytics.
+4. **Data & External:** The core API securely communicates with the primary data store and external gateways (e.g., payment processing) via decoupled channels.
+
+---
+
 ## 🛠️ Tech Stack
 
 ### Frontend
@@ -40,7 +72,7 @@ Gatherly is a premium, full-stack event management platform built with modern we
 - **Storage:** LocalStorage (for wishlists & preferences)
 
 ### Backend
-- **Framework:** Node.js (Express / Fastify)
+- **Framework:** Node.js (Express / Fastify / NestJS)
 - **Architecture:** RESTful API connected via Next.js Proxy
 - **Authentication:** Role-Based Access Control (JWT / Cookie-based)
 
@@ -92,7 +124,7 @@ To explore the different dashboards, use the following local testing credentials
 ## 🎨 UI/UX Highlights
 
 Gatherly was designed with a heavy focus on user experience and visual aesthetics:
-- **3D Ticket Carousel:** The landing page features a fully custom, CSS-driven 3D vertical sliding carousel that renders realistic event tickets with dynamic badges.
+- **3D Ticket Carousel:** The landing page features a fully custom, CSS-driven 3D sliding carousel that renders realistic event tickets with dynamic badges.
 - **Glassmorphism:** Extensive use of `backdrop-blur`, semi-transparent gradients, and soft shadows to create a modern, iOS-like depth effect.
 - **Dynamic Empty States:** Intelligent empty states that react to user searches (e.g., *"We are working hard to bring you the best 'Business' events"*).
 
