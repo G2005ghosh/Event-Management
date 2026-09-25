@@ -39,13 +39,14 @@ interface AuditRow  { id: string; action: string; targetId: string | null; detai
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api";
 
-function useAdminFetch<T>(path: string, deps: unknown[] = []) {
+function useAdminFetch<T>(path: string, deps: unknown[] = [], pollIntervalMs?: number) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
+    setError(null);
     try {
       const token = sessionStorage.getItem("access_token");
       const res = await fetch(`${API}/${path}`, {
@@ -55,10 +56,17 @@ function useAdminFetch<T>(path: string, deps: unknown[] = []) {
       setData(await res.json());
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Failed to fetch");
-    } finally { setLoading(false); }
-  }, [path]); //eslint disable line
+    } finally { if (!silent) setLoading(false); }
+  }, [path]);
 
-  useEffect(() => { load(); }, [load, ...deps]); // eslint-disable-line
+  useEffect(() => { load(); }, [load, ...deps]);
+
+  useEffect(() => {
+    if (!pollIntervalMs) return;
+    const interval = setInterval(() => load(true), pollIntervalMs);
+    return () => clearInterval(interval);
+  }, [load, pollIntervalMs]);
+
   return { data, loading, error, refetch: load };
 }
 
@@ -98,7 +106,7 @@ type Tab = typeof TABS[number];
 
 /* ── Dashboard Tab ── */
 function DashboardTab() {
-  const { data, loading, error } = useAdminFetch<Analytics>("admin/analytics");
+  const { data, loading, error } = useAdminFetch<Analytics>("admin/analytics", [], 10000);
 
   if (loading) return (
     <div className="space-y-6">
@@ -284,7 +292,7 @@ function DashboardTab() {
 function UsersTab() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const { data, loading, error, refetch } = useAdminFetch<{ data: UserRow[]; total: number }>(`admin/users?search=${query}`);
+  const { data, loading, error, refetch } = useAdminFetch<{ data: UserRow[]; total: number }>(`admin/users?search=${query}`, [], 10000);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -597,7 +605,7 @@ function OrganizersTab() {
   const [inviting, setInviting] = useState(false);
 
   const queryUrl = `admin/organizers?status=${encodeURIComponent(filter)}&search=${encodeURIComponent(search)}`;
-  const { data, loading, error, refetch } = useAdminFetch<OrgRow[]>(queryUrl, [filter, search]);
+  const { data, loading, error, refetch } = useAdminFetch<OrgRow[]>(queryUrl, [filter, search], 10000);
 
   const updateStatus = async (id: string, action: "approve" | "reject") => {
     const t = toast.loading(action === "approve" ? "Approving..." : "Rejecting...");
@@ -847,7 +855,7 @@ function OrganizersTab() {
 /* ── Events Tab ── */
 function EventsTab() {
   const [filter, setFilter] = useState("");
-  const { data, loading, error, refetch } = useAdminFetch<{ data: EventRow[]; total: number }>(`admin/events?status=${filter}`, [filter]);
+  const { data, loading, error, refetch } = useAdminFetch<{ data: EventRow[]; total: number }>(`admin/events?status=${filter}`, [filter], 10000);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
@@ -1058,7 +1066,7 @@ function EventsTab() {
 function PayoutsTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
-  const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all");
+  const { data, loading, error, refetch } = useAdminFetch<PayoutRow[]>("admin/payouts?status=all", [], 10000);
   const [reviewPayout, setReviewPayout] = useState<PayoutRow | null>(null);
 
   const processPayout = async (id: string) => {
@@ -1397,7 +1405,7 @@ function PayoutsTab() {
 function PaymentsTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
-  const { data, loading, error, refetch } = useAdminFetch<PaymentRow[]>("admin/payments");
+  const { data, loading, error, refetch } = useAdminFetch<PaymentRow[]>("admin/payments", [], 10000);
 
   const fmtDate = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const fmt = (amt: number, cur: string) => new Intl.NumberFormat("en-IN", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(amt);
@@ -1508,7 +1516,7 @@ function PaymentsTab() {
 
 /* ── Audit Logs Tab ── */
 function AuditLogsTab() {
-  const { data, loading, error } = useAdminFetch<AuditRow[]>("admin/audit-logs?limit=100");
+  const { data, loading, error } = useAdminFetch<AuditRow[]>("admin/audit-logs?limit=100", [], 10000);
 
   const badgeColor: Record<string, string> = {
     UPDATE_USER: "bg-blue-100 text-blue-700",
@@ -1577,6 +1585,13 @@ function AdminPageInner() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [lastRefreshed, setLastRefreshed] = useState(() => new Date().toLocaleTimeString("en-IN"));
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setLastRefreshed(new Date().toLocaleTimeString("en-IN"));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Check localStorage ONLY on mount (after hydration) to avoid mismatch
   useEffect(() => {
