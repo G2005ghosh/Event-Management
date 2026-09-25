@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { getOrganizerStats } from "@/lib/api";
+import { getOrganizerStats, updateEvent, deleteEvent } from "@/lib/api";
 import { MOCK_EVENTS } from "@/lib/mockData";
 import {
   BarChart,
@@ -45,8 +45,26 @@ export default function OrganizerDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function toggleStatus(id: string) {
-    alert("Status toggled. Ensure backend sync if not mocked.");
+  async function toggleStatus(id: string, currentStatus: string) {
+    try {
+      const newStatus = currentStatus === "published" ? "draft" : "published";
+      await updateEvent(id, { status: newStatus });
+      setEvents(events.map(e => e.id === id ? { ...e, status: newStatus } : e));
+    } catch (err) {
+      console.error(err);
+      alert("Failed to update status.");
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!confirm("Are you sure you want to delete this event? This action cannot be undone.")) return;
+    try {
+      await deleteEvent(id);
+      setEvents(events.filter(e => e.id !== id));
+    } catch (err) {
+      console.error(err);
+      alert("Failed to delete event.");
+    }
   }
 
   const { totalRevenue, totalTicketsSold, recentSalesData } = useMemo(() => {
@@ -253,7 +271,7 @@ export default function OrganizerDashboard() {
                         <td className="py-4 text-right">
                           <div className="flex items-center justify-end gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                             <button
-                              onClick={() => toggleStatus(event.id)}
+                              onClick={() => toggleStatus(event.id, event.status)}
                               className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-colors ${
                                 event.status === "published"
                                   ? "bg-amber-50 text-amber-600 hover:bg-amber-100"
@@ -274,6 +292,12 @@ export default function OrganizerDashboard() {
                             >
                               View
                             </Link>
+                            <button
+                              onClick={() => handleDelete(event.id)}
+                              className="px-3 py-1.5 text-[11px] font-bold rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                            >
+                              Delete
+                            </button>
                           </div>
                         </td>
                       </tr>

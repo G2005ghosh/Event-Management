@@ -162,7 +162,7 @@ export default function CreateEventPage() {
                     type="text"
                     required
                     placeholder="e.g. TechFest India 2026"
-                    value={title}
+                    value={title || ""}
                     onChange={(e) => setTitle(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-semibold outline-none"
                   />
@@ -171,7 +171,7 @@ export default function CreateEventPage() {
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Category</label>
                     <select
-                      value={category}
+                      value={category || ""}
                       onChange={(e: any) => setCategory(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-semibold outline-none appearance-none"
                     >
@@ -187,7 +187,7 @@ export default function CreateEventPage() {
                       type="number"
                       required
                       min={1}
-                      value={maxCapacity}
+                      value={maxCapacity ?? ""}
                       onChange={(e) => setMaxCapacity(Number(e.target.value))}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all font-semibold outline-none"
                     />
@@ -199,7 +199,7 @@ export default function CreateEventPage() {
                     required
                     rows={5}
                     placeholder="Describe your event — agenda, speakers, highlights..."
-                    value={description}
+                    value={description || ""}
                     onChange={(e) => setDescription(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-sm outline-none resize-none"
                   />
@@ -221,7 +221,7 @@ export default function CreateEventPage() {
                     <input
                       type="datetime-local"
                       required
-                      value={startDate}
+                      value={startDate || ""}
                       onChange={(e) => setStartDate(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all font-semibold outline-none text-sm"
                     />
@@ -231,7 +231,7 @@ export default function CreateEventPage() {
                     <input
                       type="datetime-local"
                       required
-                      value={endDate}
+                      value={endDate || ""}
                       onChange={(e) => setEndDate(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all font-semibold outline-none text-sm"
                     />
@@ -260,7 +260,7 @@ export default function CreateEventPage() {
                         <input
                           type="text"
                           required={!isVirtual}
-                          value={venueName}
+                          value={venueName || ""}
                           onChange={(e) => setVenueName(e.target.value)}
                           placeholder="e.g. Jio World Convention Centre"
                           className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all font-semibold outline-none text-sm"
@@ -272,7 +272,7 @@ export default function CreateEventPage() {
                           <input
                             type="text"
                             required={!isVirtual}
-                            value={address}
+                            value={address || ""}
                             onChange={(e) => setAddress(e.target.value)}
                             placeholder="e.g. BKC, Bandra East"
                             className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all font-semibold outline-none text-sm"
@@ -283,7 +283,7 @@ export default function CreateEventPage() {
                           <input
                             type="text"
                             required={!isVirtual}
-                            value={city}
+                            value={city || ""}
                             onChange={(e) => setCity(e.target.value)}
                             placeholder="e.g. Mumbai"
                             className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all font-semibold outline-none text-sm"
@@ -326,7 +326,7 @@ export default function CreateEventPage() {
                 <div>
                   <input
                     type="url"
-                    value={bannerUrl}
+                    value={bannerUrl || ""}
                     onChange={(e) => setBannerUrl(e.target.value)}
                     placeholder="https://images.unsplash.com/..."
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all text-sm font-semibold outline-none mb-4"
@@ -400,7 +400,7 @@ export default function CreateEventPage() {
                     <input
                       type="text"
                       placeholder="Tier Name (e.g. VIP)"
-                      value={tier.name}
+                      value={tier.name || ""}
                       onChange={(e) => updateTier(idx, "name", e.target.value)}
                       className="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-200 rounded-lg mb-3 focus:outline-none focus:border-indigo-500"
                     />
@@ -411,7 +411,7 @@ export default function CreateEventPage() {
                         <input
                           type="number"
                           min={0}
-                          value={tier.price}
+                          value={tier.price ?? ""}
                           onChange={(e) => updateTier(idx, "price", Number(e.target.value))}
                           className="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500"
                         />
@@ -421,7 +421,7 @@ export default function CreateEventPage() {
                         <input
                           type="number"
                           min={1}
-                          value={tier.quantityTotal}
+                          value={tier.quantityTotal ?? ""}
                           onChange={(e) => updateTier(idx, "quantityTotal", Number(e.target.value))}
                           className="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500"
                         />
