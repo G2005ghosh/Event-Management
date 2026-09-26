@@ -38,7 +38,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
 
     // Auth check
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+    const token = sessionStorage.getItem("access_token");
     if (!token) {
       alert("You must be logged in to buy tickets.");
       window.location.href = `/login?redirect=/checkout/${resolvedParams.eventId}`;
