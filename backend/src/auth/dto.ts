@@ -12,3 +12,13 @@ export class LoginDto {
   phone?: string;
   password: string;
 }
+
+export class SendOtpDto {
+  emailOrPhone: string;
+}
+
+export class ResetPasswordOtpDto {
+  emailOrPhone: string;
+  otp: string;
+  newPassword: string;
+}

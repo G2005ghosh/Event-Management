@@ -1,8 +1,8 @@
-import { Injectable, ConflictException, UnauthorizedException } from "@nestjs/common";
+import { Injectable, ConflictException, UnauthorizedException, NotFoundException, BadRequestException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from "bcryptjs";
-import { RegisterDto, LoginDto } from "./dto";
+import { RegisterDto, LoginDto, SendOtpDto, ResetPasswordOtpDto } from "./dto";
 import { EmailService } from "../email/email.service";
 
 @Injectable()
@@ -67,7 +67,61 @@ export class AuthService {
     return this._sign(user);
   }
 
+
+  async sendOtp(dto: SendOtpDto) {
+    const isPhone = /^[0-9\+\-\s]+$/.test(dto.emailOrPhone);
+    const user = await this.prisma.user.findFirst({
+      where: isPhone ? { phone: dto.emailOrPhone } : { email: dto.emailOrPhone }
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+
+    // Generate 6 digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { resetOtp: otp, resetOtpExpires: expires },
+    });
+
+    // Send OTP via email (if we have an email, even if they searched by phone we send to email for now)
+    // In a real app we'd use Twilio here for phone
+    await this.emailService.sendPasswordResetOtp(user.email, user.name, otp).catch(() => {});
+    
+    return { message: "OTP sent successfully" };
+  }
+
+  async resetPasswordWithOtp(dto: ResetPasswordOtpDto) {
+    const isPhone = /^[0-9\+\-\s]+$/.test(dto.emailOrPhone);
+    const user = await this.prisma.user.findFirst({
+      where: isPhone ? { phone: dto.emailOrPhone } : { email: dto.emailOrPhone }
+    });
+
+    if (!user) throw new NotFoundException("User not found");
+    if (!user.resetOtp || user.resetOtp !== dto.otp) {
+      throw new BadRequestException("Invalid OTP");
+    }
+    if (!user.resetOtpExpires || user.resetOtpExpires < new Date()) {
+      throw new BadRequestException("OTP has expired");
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { 
+        passwordHash,
+        resetOtp: null,
+        resetOtpExpires: null
+      },
+    });
+
+    return { message: "Password updated successfully" };
+  }
+
   private _sign(user: { id: string; email: string; name: string; role: string }) {
+
     const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),

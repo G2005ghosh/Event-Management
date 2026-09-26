@@ -162,7 +162,7 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Password</label>
-              <a href="#" className="text-xs text-blue-400 hover:underline">Forgot password?</a>
+              <Link href="/forgot-password" className="text-xs text-blue-400 hover:underline">Forgot password?</Link>
             </div>
             <div className="relative mt-1.5">
               <input

@@ -13,7 +13,9 @@ model User {
   email        String    @unique
   passwordHash String
   phone        String?   @unique
-  role         String    @default("attendee")
+  role            String    @default("attendee")
+  resetOtp        String?
+  resetOtpExpires DateTime?
   isSuspended  Boolean   @default(false)
   lastActiveAt DateTime?
   createdAt    DateTime  @default(now())

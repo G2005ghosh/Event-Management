@@ -47,7 +47,19 @@ export async function registerUser(payload: {
   return data;
 }
 
+
+export async function sendOtp(emailOrPhone: string) {
+  const { data } = await api.post("/auth/send-otp", { emailOrPhone });
+  return data;
+}
+
+export async function resetPasswordWithOtp(emailOrPhone: string, otp: string, newPassword: string) {
+  const { data } = await api.post("/auth/reset-password-otp", { emailOrPhone, otp, newPassword });
+  return data;
+}
+
 export async function getMe() {
+
   try {
     const { data } = await api.get("/auth/me");
     return data;

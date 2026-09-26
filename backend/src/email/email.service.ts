@@ -43,6 +43,24 @@ export class EmailService {
     return this.sendMail(to, subject, html);
   }
 
+  
+  async sendPasswordResetOtp(to: string, name: string, otp: string) {
+    const subject = 'Your Password Reset Code';
+    const html = `
+      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px;">
+        <h2 style="color: #1e293b;">Hello ${name},</h2>
+        <p style="color: #475569; font-size: 16px;">We received a request to reset your password. Use the code below to proceed:</p>
+        <div style="background: #f1f5f9; padding: 16px; border-radius: 8px; text-align: center; margin: 24px 0;">
+          <strong style="font-size: 32px; letter-spacing: 4px; color: #3b82f6;">${otp}</strong>
+        </div>
+        <p style="color: #475569; font-size: 14px;">This code is valid for 15 minutes. If you did not request a password reset, please ignore this email.</p>
+        <br/>
+        <p style="color: #94a3b8; font-size: 14px;">The Gatherly Team</p>
+      </div>
+    `;
+    return this.sendMail(to, subject, html);
+  }
+
   async sendTicketConfirmation(to: string, eventName: string, tickets: number, qrCodeData: string) {
     const subject = `Your Tickets for ${eventName}`;
     const html = `
