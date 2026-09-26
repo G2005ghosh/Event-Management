@@ -9,7 +9,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { loginUser } from "@/lib/api";
 
 const loginSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
+  email: z.string().min(1, "Enter an email or phone number"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
@@ -149,10 +149,10 @@ export default function LoginPage() {
         {/* Login Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Email Address</label>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Email or Phone Number</label>
             <input
-              type="email"
-              placeholder="you@example.com"
+              type="text"
+              placeholder="you@example.com or +91..."
               {...register("email")}
               className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />

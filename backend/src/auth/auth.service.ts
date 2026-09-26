@@ -17,11 +17,17 @@ export class AuthService {
     const exists = await this.prisma.user.findUnique({ where: { email: dto.email } });
     if (exists) throw new ConflictException("Email already registered");
 
+    if (dto.phone) {
+      const existsPhone = await this.prisma.user.findUnique({ where: { phone: dto.phone } });
+      if (existsPhone) throw new ConflictException("Phone number already registered");
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
       data: {
         name: dto.name,
         email: dto.email,
+        phone: dto.phone || null,
         passwordHash,
         role: dto.role || "attendee",
       },
@@ -40,7 +46,10 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const isPhone = /^[0-9\+\-\s]+$/.test(dto.email);
+    const user = await this.prisma.user.findFirst({ 
+      where: isPhone ? { phone: dto.email } : { email: dto.email } 
+    });
     if (!user) throw new UnauthorizedException("Invalid credentials");
 
     if (user.isSuspended) {

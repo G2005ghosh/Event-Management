@@ -12,7 +12,7 @@ model User {
   name         String
   email        String    @unique
   passwordHash String
-  phone        String?
+  phone        String?   @unique
   role         String    @default("attendee")
   isSuspended  Boolean   @default(false)
   lastActiveAt DateTime?

@@ -34,6 +34,7 @@ export async function loginUser(email: string, password: string) {
 export async function registerUser(payload: {
   name: string;
   email: string;
+  phone?: string;
   password: string;
   role?: string;
   companyName?: string;

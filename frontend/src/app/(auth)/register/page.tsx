@@ -11,6 +11,7 @@ import { registerUser } from "@/lib/api";
 const registerSchema = z.object({
   name: z.string().min(2, "Enter your full name"),
   email: z.string().email("Enter a valid email address"),
+  phone: z.string().optional(),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string().min(6, "Please confirm your password"),
   role: z.enum(["attendee", "organizer"]),
@@ -45,6 +46,7 @@ export default function RegisterPage() {
       await registerUser({
         name: values.name,
         email: values.email,
+        phone: values.phone,
         password: values.password,
         role: values.role,
         companyName: values.companyName,
@@ -165,6 +167,17 @@ export default function RegisterPage() {
               className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
             {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
+          </div>
+
+          {/* Phone */}
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Phone Number (Optional)</label>
+            <input
+              type="tel"
+              placeholder="+91 98765 43210"
+              {...register("phone")}
+              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
           </div>
 
           {/* Password */}
