@@ -1,5 +1,5 @@
+import { EventItem } from "@/types/event";
 import axios from "axios";
-import { MOCK_EVENTS } from "./mockData";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
 
@@ -62,7 +62,7 @@ export async function fetchEvents(params?: {
   category?: string;
   search?: string;
   status?: string;
-}): Promise<any[]> {
+}): Promise<EventItem[]> {
   try {
     const { data } = await api.get("/events", { params });
     return Array.isArray(data) ? data : data?.events || data?.data || [];
@@ -92,12 +92,12 @@ export async function fetchEventById(id: string) {
   }
 }
 
-export async function createEvent(payload: any) {
+export async function createEvent(payload: Record<string, unknown>) {
   const { data } = await api.post("/events", payload);
   return data;
 }
 
-export async function updateEvent(id: string, payload: any) {
+export async function updateEvent(id: string, payload: Record<string, unknown>) {
   const { data } = await api.put(`/events/${id}`, payload);
   return data;
 }
