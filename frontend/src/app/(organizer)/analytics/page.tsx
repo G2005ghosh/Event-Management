@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { getOrganizerStats } from "@/lib/api";
-import { MOCK_EVENTS } from "@/lib/mockData";
 import {
   AreaChart,
   Area,
@@ -32,9 +31,9 @@ export default function AnalyticsPage() {
 
     getOrganizerStats()
       .then((data) => {
-        setEvents(data?.events?.length ? data.events : MOCK_EVENTS);
+        setEvents(data?.events || []);
       })
-      .catch(() => setEvents(MOCK_EVENTS))
+      .catch(() => setEvents([]))
       .finally(() => setLoading(false));
   }, []);
 

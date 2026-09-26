@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { getOrganizerStats, updateEvent, deleteEvent } from "@/lib/api";
-import { MOCK_EVENTS } from "@/lib/mockData";
 import {
   BarChart,
   Bar,
@@ -39,9 +38,9 @@ export default function OrganizerDashboard() {
 
     getOrganizerStats()
       .then((data) => {
-        setEvents(data?.events?.length ? data.events : MOCK_EVENTS);
+        setEvents(data?.events || []);
       })
-      .catch(() => setEvents(MOCK_EVENTS))
+      .catch(() => setEvents([]))
       .finally(() => setLoading(false));
   }, []);
 
