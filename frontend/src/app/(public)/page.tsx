@@ -233,16 +233,23 @@ export default function HomePage() {
             </p>
 
             <div className="animate-slide-up delay-300 flex flex-wrap items-center gap-4 mb-10">
-              <Link
-                href="/events"
-                className="group relative inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/30 hover:shadow-2xl hover:shadow-blue-500/40 hover:-translate-y-1 transition-all overflow-hidden"
-              >
+              <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const token = sessionStorage.getItem("access_token");
+                    if (!token) {
+                      window.location.href = "/login";
+                    } else {
+                      window.location.href = "/events";
+                    }
+                  }}
+                  className="group relative inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/30 hover:shadow-2xl hover:shadow-blue-500/40 hover:-translate-y-1 transition-all overflow-hidden cursor-pointer"
+                >
                 <span className="shimmer-line absolute inset-0"></span>
                 <span className="relative">Explore Events</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="relative w-5 h-5 group-hover:translate-x-1 transition-transform">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-                </svg>
-              </Link>
+                </svg></button>
               <Link
                 href="/register"
                 className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-700 shadow-lg hover:shadow-xl hover:border-blue-400 hover:-translate-y-1 transition-all"
@@ -441,8 +448,7 @@ export default function HomePage() {
               Explore All
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5 group-hover:translate-x-1 transition-transform">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-              </svg>
-            </Link>
+              </svg></button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -628,3 +634,4 @@ export default function HomePage() {
     </div>
   );
 }
+
