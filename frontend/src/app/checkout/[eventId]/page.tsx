@@ -216,9 +216,9 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
       });
       rzp.open();
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      alert(error?.response?.data?.message || "Failed to initiate checkout. Please try again.");
+      alert((error as any)?.response?.data?.message || "Failed to initiate checkout. Please try again.");
       setIsProcessing(false);
     }
   }

@@ -61,7 +61,7 @@ export default function RegisterPage() {
       }, 2000);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
-      setServerError(msg ? (Array.isArray(msg) ? msg.join(", ") : msg) : "Registration failed. Please try again.");
+      setServerError(msg ? (Array.isArray(msg) ? msg.join(", ") : msg) : (err as any)?.message || "Registration failed. Please try again.");
     }
   }
 
