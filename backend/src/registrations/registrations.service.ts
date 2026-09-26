@@ -8,17 +8,22 @@ import Razorpay from "razorpay";
 export class RegistrationsService {
   private razorpay: any;
 
-  constructor(private prisma: PrismaService, private emailService: EmailService) {
+  constructor(private prisma: PrismaService, private emailService: EmailService) {}
+  getRazorpay() {
+    if (this.razorpay) return this.razorpay;
     if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
       this.razorpay = new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
         key_secret: process.env.RAZORPAY_KEY_SECRET,
       });
+      return this.razorpay;
     }
+    throw new InternalServerErrorException("Razorpay is not configured");
   }
 
   async createRazorpayOrder(amount: number, currency: string, eventId: string, ticketTierId: string, userId: string) {
-    if (!this.razorpay) throw new InternalServerErrorException("Razorpay is not configured");
+    const rzp = this.getRazorpay();
+
     
     const options = {
       amount: Math.round(amount * 100), // convert to paise / smallest unit
@@ -32,7 +37,7 @@ export class RegistrationsService {
     };
     
     try {
-      const order = await this.razorpay.orders.create(options);
+      const order = await rzp.orders.create(options);
       return order;
     } catch (err: any) {
       console.error(err);
