@@ -6,17 +6,6 @@ export class EmailService {
   private transporter: nodemailer.Transporter;
   private readonly logger = new Logger(EmailService.name);
 
-  constructor() {
-    this.transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-      port: Number(process.env.SMTP_PORT) || 587,
-      secure: false, // TLS requires secure: false for port 587
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-  }
 
   async sendWelcomeEmail(to: string, name: string) {
     const subject = 'Welcome to Gatherly!';
@@ -76,6 +65,21 @@ export class EmailService {
     return this.sendMail(to, subject, html);
   }
 
+  private getTransporter() {
+    if (!this.transporter) {
+      this.transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST || 'smtp.ethereal.email',
+        port: Number(process.env.SMTP_PORT) || 587,
+        secure: false,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASS,
+        },
+      });
+    }
+    return this.transporter;
+  }
+
   private async sendMail(to: string, subject: string, html: string) {
     try {
       if (!process.env.SMTP_USER) {
@@ -85,7 +89,7 @@ export class EmailService {
         return true; 
       }
 
-      const info = await this.transporter.sendMail({
+      const info = await this.getTransporter().sendMail({
         from: process.env.SMTP_FROM || '"Gatherly Events" <noreply@gatherly.events>',
         to,
         subject,
