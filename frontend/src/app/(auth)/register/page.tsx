@@ -60,7 +60,7 @@ export default function RegisterPage() {
         router.push("/login");
       }, 2000);
     } catch (err: unknown) {
-      const msg = (err as any)?.response?.data?.message;
+      const msg = (err as { response?: { data?: { message?: string | string[] } } })?.response?.data?.message;
       setServerError(msg ? (Array.isArray(msg) ? msg.join(", ") : msg) : "Registration failed. Please try again.");
     }
   }
