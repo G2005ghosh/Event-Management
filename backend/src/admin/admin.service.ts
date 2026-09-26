@@ -1,12 +1,14 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { AuditLogService } from "./audit-log.service";
+import { EmailService } from "../email/email.service";
 
 @Injectable()
 export class AdminService {
   constructor(
     private prisma: PrismaService,
     private auditLog: AuditLogService,
+    private emailService: EmailService,
   ) {}
 
   /* ── Analytics ── */

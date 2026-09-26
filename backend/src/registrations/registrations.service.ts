@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { EmailService } from "../email/email.service";
 import * as crypto from "crypto";
 import Razorpay from "razorpay";
 
@@ -7,7 +8,7 @@ import Razorpay from "razorpay";
 export class RegistrationsService {
   private razorpay: any;
 
-  constructor(private prisma: PrismaService) {
+  constructor(private prisma: PrismaService, private emailService: EmailService) {
     if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
       this.razorpay = new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
@@ -158,10 +159,16 @@ export class RegistrationsService {
       data: { quantitySold: { increment: 1 } },
     });
 
-    return this.prisma.registration.findUnique({
+    const fullReg = await this.prisma.registration.findUnique({
       where: { id: reg.id },
-      include: { event: true, ticketTier: true, payment: true },
+      include: { event: true, ticketTier: true, payment: true, user: true },
     });
+    
+    if (fullReg && fullReg.user) {
+      this.emailService.sendTicketConfirmation(fullReg.user.email, fullReg.event.title, 1, fullReg.qrCodeToken).catch(() => {});
+    }
+
+    return fullReg;
   }
 
   async register(userId: string, dto: { eventId: string; ticketTierId: string }) {
@@ -183,10 +190,16 @@ export class RegistrationsService {
       data: { quantitySold: { increment: 1 } },
     });
 
-    return this.prisma.registration.findUnique({
+    const fullReg = await this.prisma.registration.findUnique({
       where: { id: reg.id },
-      include: { event: true, ticketTier: true, payment: true },
+      include: { event: true, ticketTier: true, payment: true, user: true },
     });
+    
+    if (fullReg && fullReg.user) {
+      this.emailService.sendTicketConfirmation(fullReg.user.email, fullReg.event.title, 1, fullReg.qrCodeToken).catch(() => {});
+    }
+
+    return fullReg;
   }
 
   async myRegistrations(userId: string) {
