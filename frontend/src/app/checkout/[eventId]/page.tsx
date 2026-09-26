@@ -36,6 +36,15 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
     }
   }, []);
 
+    // Auth check
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      alert("You must be logged in to buy tickets.");
+      window.location.href = `/login?redirect=/checkout/${resolvedParams.eventId}`;
+    }
+  }, [resolvedParams.eventId]);
+
   useEffect(() => {
     const eventId = resolvedParams.eventId;
 
@@ -209,7 +218,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
 
     } catch (error) {
       console.error(error);
-      alert("Failed to initiate checkout. Please try again.");
+      alert(error?.response?.data?.message || "Failed to initiate checkout. Please try again.");
       setIsProcessing(false);
     }
   }
