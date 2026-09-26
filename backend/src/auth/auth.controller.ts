@@ -18,8 +18,6 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
-  @Get("me")
-
   @Post("send-otp")
   sendOtp(@Body() dto: SendOtpDto) {
     return this.authService.sendOtp(dto);
@@ -30,8 +28,8 @@ export class AuthController {
     return this.authService.resetPasswordWithOtp(dto);
   }
 
+  @Get("me")
   @UseGuards(JwtAuthGuard)
-
   me(@Req() req: any) {
     const { id, name, email, role } = req.user;
     return { id, name, email, role };
