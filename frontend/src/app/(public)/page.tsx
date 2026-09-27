@@ -605,8 +605,8 @@ export default function HomePage() {
 
         <div className="mx-auto max-w-6xl relative">
           <div className="text-center mb-20">
-            <h2 className="text-5xl font-black text-slate-900 tracking-tight mb-5">How Gatherly Works</h2>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-5">How Gatherly Works</h2>
+            <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed px-4">
               Three simple steps to secure your spot at the best events in the country.
             </p>
           </div>
@@ -622,8 +622,8 @@ export default function HomePage() {
                 >
                   {step.num}
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 mb-4">{step.title}</h3>
-                <p className="text-slate-600 leading-relaxed max-w-xs mx-auto text-lg">{step.desc}</p>
+                <h3 className="text-xl md:text-2xl font-black text-slate-900 mb-2 md:mb-4">{step.title}</h3>
+                <p className="text-slate-600 leading-relaxed max-w-xs mx-auto text-base md:text-lg">{step.desc}</p>
               </div>
             ))}
           </div>
@@ -671,16 +671,16 @@ export default function HomePage() {
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-400/20 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="relative mx-auto max-w-4xl text-center text-white">
-          <h2 className="text-5xl sm:text-6xl font-black tracking-tight leading-tight mb-6">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight mb-6 px-4">
             Ready to create something memorable?
           </h2>
-          <p className="text-xl text-blue-100 mb-12 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-blue-100 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed px-6">
             Join thousands of event organizers who trust Gatherly to manage ticketing, analytics, and check-ins.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
             <Link
               href="/register"
-              className="inline-flex items-center gap-3 rounded-2xl bg-white px-10 py-5 text-lg font-black text-blue-600 shadow-2xl shadow-blue-900/30 hover:scale-105 transition-transform"
+              className="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-8 py-4 md:px-10 md:py-5 text-base md:text-lg font-black text-blue-600 shadow-2xl shadow-blue-900/30 hover:scale-105 transition-transform"
             >
               Start for Free
             </Link>
