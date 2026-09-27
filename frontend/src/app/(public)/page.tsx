@@ -705,10 +705,10 @@ export default function HomePage() {
               <span className="text-2xl font-black text-white">Gather<span className="text-blue-400">ly</span></span>
             </div>
             <div className="flex gap-8 text-sm font-semibold">
-              <a href="#" className="hover:text-white transition">Privacy</a>
-              <a href="#" className="hover:text-white transition">Terms</a>
-              <a href="#" className="hover:text-white transition">Support</a>
-              <a href="#" className="hover:text-white transition">About</a>
+              <a href="/privacy" className="hover:text-white transition">Privacy</a>
+              <a href="/terms" className="hover:text-white transition">Terms</a>
+              <a href="/support" className="hover:text-white transition">Support</a>
+              <a href="/about" className="hover:text-white transition">About</a>
             </div>
           </div>
           <div className="border-t border-slate-800 pt-8 text-center text-sm">
