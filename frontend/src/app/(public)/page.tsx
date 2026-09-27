@@ -79,6 +79,7 @@ export default function HomePage() {
   const [featuredEvents, setFeaturedEvents] = useState<any[]>([]);
   const [scrollY, setScrollY] = useState(0);
   const [ticketIdx, setTicketIdx] = useState(0);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -117,6 +118,31 @@ export default function HomePage() {
   return (
     <div className="bg-white text-slate-900 overflow-x-hidden selection:bg-blue-200">
       <style jsx global>{`
+        @keyframes marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .marquee-wrapper {
+          overflow: hidden;
+          width: 100%;
+          position: relative;
+          padding: 1rem 0 2rem 0;
+        }
+        .marquee-container {
+          display: flex;
+          width: max-content;
+          animation: marquee 30s linear infinite;
+        }
+        .marquee-container:hover {
+          animation-play-state: paused;
+        }
+        .marquee-item {
+          width: 380px;
+          flex-shrink: 0;
+          margin-right: 2rem;
+          white-space: normal;
+        }
+
         @keyframes floatSlow {
           0%, 100% { transform: translateY(0px) translateZ(0); }
           50% { transform: translateY(-20px) translateZ(0); }
@@ -451,12 +477,19 @@ export default function HomePage() {
               </svg></Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredEvents.length === 0 ? (
+          
+            <div className="marquee-wrapper">
+              {featuredEvents.length === 0 ? (
+                
               <p className="col-span-3 text-center text-slate-400 py-16 text-base font-medium">
                 No published events yet. Check back soon!
               </p>
-            ) : featuredEvents.map((evt, i) => {
+            
+              ) : (
+                <div className="marquee-container">
+                  {[...featuredEvents, ...featuredEvents, ...featuredEvents].map((evt, idx) => {
+                    const i = idx;
+                    
               const gradients: Record<string, string> = {
                 conference: "from-blue-500 to-indigo-600",
                 concert: "from-purple-500 to-pink-600",
@@ -466,10 +499,10 @@ export default function HomePage() {
               const minPrice = Math.min(...evt.ticketTiers.map((t: { price: number }) => t.price));
 
               return (
-                <Link
-                  key={evt.id}
-                  href={`/events/${evt.slug}`}
-                  className="card-3d relative flex flex-col bg-white rounded-3xl border-2 border-slate-100 overflow-hidden group shadow-lg hover:shadow-2xl hover:border-blue-200"
+                <button onClick={() => setSelectedEvent(evt)}
+                  key={`${evt.id}-${idx}`}
+                  
+                  className="card-3d relative text-left w-full h-full flex flex-col bg-white rounded-3xl border-2 border-slate-100 overflow-hidden group shadow-lg hover:shadow-2xl hover:border-blue-200"
                   style={{ animationDelay: `${i * 100}ms` }}
                 >
                   <div className={`h-2 w-full bg-gradient-to-r ${gradients[evt.category] || gradients.conference}`} />
@@ -506,10 +539,62 @@ export default function HomePage() {
                       </div>
                     </div>
                   </div>
-                </Link>
+                </button>
               );
-            })}
-          </div>
+            
+                    return (
+                      <div className="marquee-item" key={`${evt.id}-${idx}`}>
+                        {/* The button returned by original logic */}
+                        
+                <button onClick={() => setSelectedEvent(evt)}
+                  
+                  
+                  className="card-3d relative text-left w-full h-full flex flex-col bg-white rounded-3xl border-2 border-slate-100 overflow-hidden group shadow-lg hover:shadow-2xl hover:border-blue-200"
+                  style={{ animationDelay: `${i * 100}ms` }}
+                >
+                  <div className={`h-2 w-full bg-gradient-to-r ${gradients[evt.category] || gradients.conference}`} />
+
+                  <div className="p-7 flex flex-col flex-1">
+                    <div className="flex items-center justify-between mb-5">
+                      <span className="rounded-full bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-slate-700 border border-slate-200">
+                        {evt.category}
+                      </span>
+                      <span className="text-sm font-bold text-slate-500">
+                        {new Date(evt.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                      </span>
+                    </div>
+
+                    <h3 className="font-black text-slate-900 text-xl leading-tight mb-4 group-hover:text-blue-600 transition-colors line-clamp-2">
+                      {evt.title}
+                    </h3>
+
+                    <p className="text-sm text-slate-600 line-clamp-2 mb-6 leading-relaxed">
+                      {evt.description}
+                    </p>
+
+                    <div className="mt-auto pt-5 border-t-2 border-slate-100 flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                        <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        {evt.city || evt.venueName}
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</p>
+                        <p className="font-black text-slate-900 text-lg">Rs {minPrice.toLocaleString("en-IN")}</p>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              )
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+    
         </div>
       </section>
 
@@ -631,6 +716,56 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Event Details Modal */}
+      {selectedEvent && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setSelectedEvent(null)} />
+          <div className="relative bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-in">
+            <button onClick={() => setSelectedEvent(null)} className="absolute top-4 right-4 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-900 z-10 transition-colors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            
+            {selectedEvent.bannerUrl ? (
+              <img src={selectedEvent.bannerUrl} alt={selectedEvent.title} className="w-full h-64 object-cover" />
+            ) : (
+              <div className="w-full h-48 bg-gradient-to-br from-blue-500 to-violet-600" />
+            )}
+            
+            <div className="p-8">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="rounded-full bg-blue-100 text-blue-700 px-3 py-1 text-xs font-black uppercase tracking-wider">
+                  {selectedEvent.category}
+                </span>
+                <span className="text-sm font-bold text-slate-500">
+                  {new Date(selectedEvent.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </div>
+              
+              <h2 className="text-3xl font-black text-slate-900 mb-4">{selectedEvent.title}</h2>
+              <p className="text-slate-600 mb-8 whitespace-pre-wrap">{selectedEvent.description}</p>
+              
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Starting From</p>
+                  <p className="text-2xl font-black text-slate-900">
+                    {selectedEvent.ticketTiers?.length > 0 
+                      ? `Rs ${Math.min(...selectedEvent.ticketTiers.map((t: any) => t.price))}` 
+                      : "Free"}
+                  </p>
+                </div>
+                <Link
+                  href={`/checkout/${selectedEvent.id}`}
+                  className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-xl font-bold text-center hover:-translate-y-1 hover:shadow-lg transition-all"
+                >
+                  Book Tickets
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
