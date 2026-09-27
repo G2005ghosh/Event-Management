@@ -243,7 +243,7 @@ export default function HomePage() {
               India&apos;s Fastest Growing Event Platform
             </div>
 
-            <h1 className="animate-slide-up delay-100 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-slate-900 mb-6">
+            <h1 className="animate-slide-up delay-100 text-4xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.05] text-slate-900 mb-6">
               The Stage is Yours.
               <br />
               <span className="relative inline-block">
@@ -443,7 +443,7 @@ export default function HomePage() {
           {STATS.map((s, i) => (
             <div
               key={s.label}
-              className="p-10 text-center group hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 transition-all duration-500 cursor-default"
+              className="p-6 md:p-10 text-center group hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 transition-all duration-500 cursor-default"
               style={{ animationDelay: `${i * 100}ms` }}
             >
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-lg">
@@ -451,7 +451,7 @@ export default function HomePage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d={s.icon}/>
                 </svg>
               </div>
-              <p className="text-4xl font-black bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+              <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
                 {s.value}
               </p>
               <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-wider">{s.label}</p>
@@ -468,7 +468,7 @@ export default function HomePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6">
             <div>
               <p className="text-sm font-black uppercase tracking-widest text-violet-600 mb-3">Happening Soon</p>
-              <h2 className="text-5xl font-black text-slate-900 tracking-tight">Trending Events</h2>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Trending Events</h2>
             </div>
             <Link href="/events" className="group inline-flex items-center gap-2 text-base font-bold text-blue-600 hover:text-blue-800 transition-colors">
               Explore All
@@ -617,7 +617,7 @@ export default function HomePage() {
             {STEPS.map((step, i) => (
               <div key={step.num} className="relative z-10 text-center">
                 <div
-                  className={`w-32 h-32 mx-auto rounded-3xl ${step.bg} ${step.color} flex items-center justify-center text-5xl font-black shadow-xl mb-8 transform transition-all duration-500 hover:-translate-y-3 hover:rotate-3 hover:scale-105`}
+                  className={`w-20 h-20 md:w-32 md:h-32 mx-auto rounded-3xl ${step.bg} ${step.color} flex items-center justify-center text-3xl md:text-5xl font-black shadow-xl mb-4 md:mb-8 transform transition-all duration-500 hover:-translate-y-3 hover:rotate-3 hover:scale-105`}
                   style={{ animationDelay: `${i * 150}ms` }}
                 >
                   {step.num}
@@ -635,10 +635,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="text-center mb-20">
             <p className="text-sm font-black uppercase tracking-widest text-emerald-600 mb-3">For Organizers</p>
-            <h2 className="text-5xl font-black text-slate-900 tracking-tight mb-5">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-5 px-4">
               Everything to run a flawless event.
             </h2>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+            <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto px-4">
               Powerful tools that make event management effortless.
             </p>
           </div>
