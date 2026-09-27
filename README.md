@@ -5,6 +5,11 @@
   </div>
 </div>
 
+
+<div align="center">
+  <h3>🔴 Live Demo: <a href="https://event-management-phi-bay.vercel.app/">event-management-phi-bay.vercel.app</a></h3>
+</div>
+
 Gatherly is a premium, full-stack event management platform built with modern web technologies. It provides a seamless experience for attendees to discover and book events, while empowering organizers and administrators with powerful dashboards, analytics, and ticketing tools.
 
 ---
@@ -27,6 +32,24 @@ Gatherly is a premium, full-stack event management platform built with modern we
 ### 🛡️ For Administrators
 - **Global Control:** Full overview of all organizers, payouts, system analytics, and user management.
 - **Audit Logs:** Track platform activities and transactions.
+
+---
+
+
+## 📸 Platform Previews
+
+### 🎟️ Attendee Experience
+Explore events, filter by categories, and book tickets instantly.
+![Attendee View](docs/screenshots/attendee.png)
+
+### 📊 Organizer Studio
+Powerful dashboards to track revenue, manage ticket sales, and view real-time analytics.
+![Organizer Dashboard](docs/screenshots/organizer-dashboard.png)
+![Organizer Analytics](docs/screenshots/organizer-analytics.png)
+
+### ⚙️ Super Admin Control
+Global bird's-eye view of all platform metrics, users, events, and categories.
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
 
 ---
 
