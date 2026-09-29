@@ -1,11 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class EmailService {
   private transporter: nodemailer.Transporter;
   private readonly logger = new Logger(EmailService.name);
 
+  constructor(private configService: ConfigService) {}
 
   async sendWelcomeEmail(to: string, name: string) {
     const subject = 'Welcome to Gatherly!';
@@ -32,7 +34,6 @@ export class EmailService {
     `;
     return this.sendMail(to, subject, html);
   }
-
   
   async sendPasswordResetOtp(to: string, name: string, otp: string) {
     const subject = 'Your Password Reset Code';
@@ -68,12 +69,12 @@ export class EmailService {
   private getTransporter() {
     if (!this.transporter) {
       this.transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || 'smtp.ethereal.email',
-        port: Number(process.env.SMTP_PORT) || 587,
+        host: this.configService.get('SMTP_HOST') || 'smtp.ethereal.email',
+        port: Number(this.configService.get('SMTP_PORT')) || 587,
         secure: false,
         auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS,
+          user: this.configService.get('SMTP_USER'),
+          pass: this.configService.get('SMTP_PASS'),
         },
       });
     }
@@ -82,15 +83,15 @@ export class EmailService {
 
   private async sendMail(to: string, subject: string, html: string) {
     try {
-      if (!process.env.SMTP_USER) {
+      const user = this.configService.get('SMTP_USER');
+      if (!user) {
         this.logger.warn(`Email not sent to ${to} because SMTP_USER is missing in .env`);
-        // We log the email content in dev mode if no SMTP is configured
         this.logger.debug(`[MOCK EMAIL to ${to}] Subject: ${subject}`);
         return true; 
       }
 
       const info = await this.getTransporter().sendMail({
-        from: process.env.SMTP_FROM || '"Gatherly Events" <noreply@gatherly.events>',
+        from: this.configService.get('SMTP_FROM') || '"Gatherly Events" <noreply@gatherly.events>',
         to,
         subject,
         html,
@@ -100,7 +101,7 @@ export class EmailService {
       return true;
     } catch (error) {
       this.logger.error(`Failed to send email to ${to}: ${(error as any).message}`);
-      return false;
+      throw error; // Propagate error
     }
   }
 }

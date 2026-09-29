@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Link from "next/link";
 import { sendOtp, resetPasswordWithOtp } from "@/lib/api";
@@ -7,6 +8,7 @@ import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [emailOrPhone, setEmailOrPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -42,7 +44,7 @@ export default function ForgotPasswordPage() {
     try {
       await resetPasswordWithOtp(emailOrPhone, otp, newPassword);
       toast.success("Password reset successful! You can now log in.");
-      window.location.href = "/login";
+      router.push("/login");
     } catch (err: any) {
       toast.error(err.response?.data?.message || "Invalid OTP or failed to reset");
       if (err.response?.data?.message?.includes("OTP")) setStep(2); // Go back if OTP is wrong
@@ -65,7 +67,7 @@ export default function ForgotPasswordPage() {
       <div className="flex-1 hidden md:flex flex-col justify-center px-12 lg:px-24 z-10">
         <div className="max-w-xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-400 mb-8 backdrop-blur-md">
-            🔒 Account Recovery
+            ðŸ”’ Account Recovery
           </div>
           <h1 className="text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
             Regain access <br />
@@ -177,3 +179,4 @@ export default function ForgotPasswordPage() {
     </main>
   );
 }
+

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { fetchEvents } from "@/lib/api";
@@ -75,18 +76,26 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [featuredEvents, setFeaturedEvents] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchLocation, setSearchLocation] = useState('');
+  const [searchDate, setSearchDate] = useState('');
   const [scrollY, setScrollY] = useState(0);
   const [ticketIdx, setTicketIdx] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    fetchEvents({ status: "published" }).then((data) => {
-      setFeaturedEvents(Array.isArray(data) ? data.slice(0, 6) : []);
+  const loadEvents = () => {
+    fetchEvents({ status: "published", search: searchQuery, location: searchLocation, date: searchDate }).then((data) => {
+      setFeaturedEvents(Array.isArray(data) ? data : []);
     }).catch(() => setFeaturedEvents([]));
-  }, []);
+  };
+
+  useEffect(() => {
+    loadEvents();
+  }, [searchQuery, searchLocation, searchDate]);
 
   useEffect(() => {
     const onMouse = (e: MouseEvent) => {
@@ -262,11 +271,11 @@ export default function HomePage() {
               <button
                   onClick={(e) => {
                     e.preventDefault();
-                    const token = sessionStorage.getItem("access_token");
+                    const token = localStorage.getItem("access_token");
                     if (!token) {
-                      window.location.href = "/login";
+                      router.push("/login");
                     } else {
-                      window.location.href = "/events";
+                      router.push("/events");
                     }
                   }}
                   className="group relative inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/30 hover:shadow-2xl hover:shadow-blue-500/40 hover:-translate-y-1 transition-all overflow-hidden cursor-pointer"
@@ -487,7 +496,7 @@ export default function HomePage() {
             
               ) : (
                 <div className="marquee-container">
-                  {[...featuredEvents, ...featuredEvents, ...featuredEvents].map((evt, idx) => {
+                  {featuredEvents.map((evt, idx) => {
                     const i = idx;
                     
               const gradients: Record<string, string> = {
@@ -769,4 +778,6 @@ export default function HomePage() {
     </div>
   );
 }
+
+
 

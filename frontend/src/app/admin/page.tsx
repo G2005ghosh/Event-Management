@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
 
-/* ── Types ── */
+/* â”€â”€ Types â”€â”€ */
 interface Analytics {
   totalUsers: number; totalOrganizers: number;
   totalEvents: number; totalRegistrations: number;
@@ -48,7 +48,7 @@ function useAdminFetch<T>(path: string, deps: unknown[] = [], pollIntervalMs?: n
     if (!silent) setLoading(true);
     setError(null);
     try {
-      const token = sessionStorage.getItem("access_token");
+      const token = localStorage.getItem("access_token");
       const res = await fetch(`${API}/${path}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -71,7 +71,7 @@ function useAdminFetch<T>(path: string, deps: unknown[] = [], pollIntervalMs?: n
 }
 
 async function adminAction(method: string, path: string, body?: unknown) {
-  const token = sessionStorage.getItem("access_token");
+  const token = localStorage.getItem("access_token");
   const res = await fetch(`${API}/${path}`, {
     method,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -84,12 +84,12 @@ async function adminAction(method: string, path: string, body?: unknown) {
   return res.json();
 }
 
-/* ── Skeleton ── */
+/* â”€â”€ Skeleton â”€â”€ */
 function Skeleton({ h = "h-4", w = "w-full", cls = "" }: { h?: string; w?: string; cls?: string }) {
   return <div className={`animate-pulse rounded-lg bg-slate-200 ${h} ${w} ${cls}`} />;
 }
 
-/* ── KPI Card ── */
+/* â”€â”€ KPI Card â”€â”€ */
 function KpiCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color: string }) {
   return (
     <div className={`rounded-2xl border-l-4 ${color} bg-white shadow-sm p-5`}>
@@ -100,11 +100,11 @@ function KpiCard({ label, value, sub, color }: { label: string; value: string | 
   );
 }
 
-/* ── Tabs ── */
+/* â”€â”€ Tabs â”€â”€ */
 const TABS = ["Dashboard", "Users", "Organizers", "Events", "Payments", "Payouts", "Audit Logs"] as const;
 type Tab = typeof TABS[number];
 
-/* ── Dashboard Tab ── */
+/* â”€â”€ Dashboard Tab â”€â”€ */
 function DashboardTab() {
   const { data, loading, error } = useAdminFetch<Analytics>("admin/analytics", [], 10000);
 
@@ -272,7 +272,7 @@ function DashboardTab() {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-800 text-sm">{r.user.name}</p>
-                    <p className="text-xs text-slate-500">{r.user.email} · {r.event.title}</p>
+                    <p className="text-xs text-slate-500">{r.user.email} Â· {r.event.title}</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -288,7 +288,7 @@ function DashboardTab() {
   );
 }
 
-/* ── Users Tab ── */
+/* â”€â”€ Users Tab â”€â”€ */
 function UsersTab() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
@@ -303,7 +303,7 @@ function UsersTab() {
     setSelectedUser(null);
     setLoadingUser(true);
     try {
-      const token = sessionStorage.getItem("access_token");
+      const token = localStorage.getItem("access_token");
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api"}/admin/users/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -473,7 +473,7 @@ function UsersTab() {
                         className="rounded-xl bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1"
                       >
                         <span>View</span>
-                        <span>→</span>
+                        <span>â†’</span>
                       </button>
                     </div>
                   </div>
@@ -508,7 +508,7 @@ function UsersTab() {
 
                   <div className="absolute bottom-4 left-5">
                     <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-sm bg-white/20 text-white`}>
-                      {selectedUser.isSuspended ? "🔴 Suspended" : "🟢 Active"}
+                      {selectedUser.isSuspended ? "ðŸ”´ Suspended" : "ðŸŸ¢ Active"}
                     </span>
                   </div>
 
@@ -596,7 +596,7 @@ function UsersTab() {
   );
 }
 
-/* ── Organizers Tab ── */
+/* â”€â”€ Organizers Tab â”€â”€ */
 function OrganizersTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -716,7 +716,7 @@ function OrganizersTab() {
                       )}
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5 truncate">
-                      {org.user.email} {org.companyName ? `· ${org.companyName}` : ""}
+                      {org.user.email} {org.companyName ? `Â· ${org.companyName}` : ""}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-1">
                       Applied {new Date(org.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}
@@ -852,7 +852,7 @@ function OrganizersTab() {
   );
 }
 
-/* ── Events Tab ── */
+/* â”€â”€ Events Tab â”€â”€ */
 function EventsTab() {
   const [filter, setFilter] = useState("");
   const { data, loading, error, refetch } = useAdminFetch<{ data: EventRow[]; total: number }>(`admin/events?status=${filter}`, [filter], 10000);
@@ -940,7 +940,7 @@ function EventsTab() {
                           <span className="text-[10px] font-semibold text-slate-400 uppercase">{ev.category}</span>
                         </div>
                         <p className="font-semibold text-slate-800">{ev.title}</p>
-                        <p className="text-xs text-slate-500">By {ev.organizer.user.name} · {ev._count.registrations} registrations</p>
+                        <p className="text-xs text-slate-500">By {ev.organizer.user.name} Â· {ev._count.registrations} registrations</p>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <button onClick={() => toggle(ev.id, ev.status)}
@@ -956,7 +956,7 @@ function EventsTab() {
                           className="rounded-xl bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:text-blue-600 transition flex items-center gap-1"
                         >
                           <span>View</span>
-                          <span>→</span>
+                          <span>â†’</span>
                         </button>
                       </div>
                     </div>
@@ -998,7 +998,7 @@ function EventsTab() {
 
                   <div className="absolute bottom-4 left-5 z-10">
                     <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-sm shadow-md ${selectedEvent.status === "published" ? "bg-emerald-500/80 text-white" : "bg-white/20 text-white"}`}>
-                      {selectedEvent.status === "published" ? "🟢 Published" : `🟡 ${selectedEvent.status || "Draft"}`}
+                      {selectedEvent.status === "published" ? "ðŸŸ¢ Published" : `ðŸŸ¡ ${selectedEvent.status || "Draft"}`}
                     </span>
                   </div>
 
@@ -1149,9 +1149,9 @@ function PayoutsTab() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard label="Pending Payouts" value={`₹${pendingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "pending").length} payouts require action`} color="border-amber-500" />
-        <KpiCard label="Processing" value={`₹${processingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "processing").length} bank transfers in progress`} color="border-blue-500" />
-        <KpiCard label="Paid this month" value={`₹${paidAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "completed").length} successfully settled`} color="border-emerald-500" />
+        <KpiCard label="Pending Payouts" value={`â‚¹${pendingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "pending").length} payouts require action`} color="border-amber-500" />
+        <KpiCard label="Processing" value={`â‚¹${processingAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "processing").length} bank transfers in progress`} color="border-blue-500" />
+        <KpiCard label="Paid this month" value={`â‚¹${paidAmount.toLocaleString("en-IN")}`} sub={`${allPayouts.filter(p => p.status === "completed").length} successfully settled`} color="border-emerald-500" />
       </div>
 
       {/* Controls: Search & Filter */}
@@ -1208,11 +1208,11 @@ function PayoutsTab() {
                     <p className="font-bold text-slate-900 text-sm">{p.organizer.companyName || p.organizer.user.name}</p>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Ref: <span className="font-mono font-semibold text-slate-700">{p.reference || p.id.substring(0, 8).toUpperCase()}</span>
-                      {" · "}{new Date(p.createdAt).toLocaleDateString("en-IN")}
+                      {" Â· "}{new Date(p.createdAt).toLocaleDateString("en-IN")}
                     </p>
                   </div>
                   <div>
-                    <p className="font-black text-slate-900 text-sm">₹{p.amount.toLocaleString("en-IN")}</p>
+                    <p className="font-black text-slate-900 text-sm">â‚¹{p.amount.toLocaleString("en-IN")}</p>
                     <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{p.currency || "INR"}</p>
                   </div>
                   <div>
@@ -1258,9 +1258,9 @@ function PayoutsTab() {
                         </button>
                       </>
                     ) : p.status === "rejected" ? (
-                      <span className="text-xs font-bold text-red-500">✗ Rejected</span>
+                      <span className="text-xs font-bold text-red-500">âœ— Rejected</span>
                     ) : (
-                      <span className="text-xs font-bold text-emerald-600">✓ Settled</span>
+                      <span className="text-xs font-bold text-emerald-600">âœ“ Settled</span>
                     )}
                   </div>
                 </div>
@@ -1290,7 +1290,7 @@ function PayoutsTab() {
               {/* Amount Hero */}
               <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
                 <p className="text-white/70 text-xs font-bold uppercase tracking-widest mb-1">Payout Amount</p>
-                <p className="text-4xl font-black text-white drop-shadow-sm">₹{reviewPayout.amount.toLocaleString("en-IN")}</p>
+                <p className="text-4xl font-black text-white drop-shadow-sm">â‚¹{reviewPayout.amount.toLocaleString("en-IN")}</p>
               </div>
 
               {/* Status badge bottom-left */}
@@ -1301,7 +1301,7 @@ function PayoutsTab() {
                   : reviewPayout.status === "rejected" ? "bg-white/20 text-white"
                   : "bg-white/20 text-white"
                 }`}>
-                  {reviewPayout.status === "completed" ? "✓ Settled" : reviewPayout.status === "rejected" ? "✗ Rejected" : reviewPayout.status}
+                  {reviewPayout.status === "completed" ? "âœ“ Settled" : reviewPayout.status === "rejected" ? "âœ— Rejected" : reviewPayout.status}
                 </span>
               </div>
 
@@ -1376,13 +1376,13 @@ function PayoutsTab() {
                     onClick={() => { processPayout(reviewPayout.id); setReviewPayout(null); }}
                     className="flex-1 rounded-2xl bg-blue-600 hover:bg-blue-700 py-3 text-sm font-black text-white transition shadow-md shadow-blue-200 active:scale-[0.98]"
                   >
-                    {reviewPayout.status === "processing" ? "✓ Mark Settled" : "⚡ Process"}
+                    {reviewPayout.status === "processing" ? "âœ“ Mark Settled" : "âš¡ Process"}
                   </button>
                   <button
                     onClick={() => { rejectPayout(reviewPayout.id); setReviewPayout(null); }}
                     className="flex-1 rounded-2xl bg-red-50 border border-red-200 hover:bg-red-100 py-3 text-sm font-black text-red-600 transition active:scale-[0.98]"
                   >
-                    ✕ Reject
+                    âœ• Reject
                   </button>
                 </div>
               )}
@@ -1401,7 +1401,7 @@ function PayoutsTab() {
     </div>
   );
 }
-/* ── Payments Tab ── */
+/* â”€â”€ Payments Tab â”€â”€ */
 function PaymentsTab() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -1514,7 +1514,7 @@ function PaymentsTab() {
 }
 
 
-/* ── Audit Logs Tab ── */
+/* â”€â”€ Audit Logs Tab â”€â”€ */
 function AuditLogsTab() {
   const { data, loading, error } = useAdminFetch<AuditRow[]>("admin/audit-logs?limit=100", [], 10000);
 
@@ -1564,7 +1564,7 @@ function AuditLogsTab() {
   );
 }
 
-/* ── Main Admin Page ── */
+/* â”€â”€ Main Admin Page â”€â”€ */
 export default function AdminPage() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-slate-100 flex items-center justify-center text-slate-500 font-semibold">Loading...</div>}>
@@ -1629,11 +1629,11 @@ function AdminPageInner() {
     setRefreshKey(k => k + 1);
     setLastRefreshed(new Date().toLocaleTimeString("en-IN"));
     setTimeout(() => setSpinning(false), 700);
-    toast.success("Page refreshed", { icon: "🔄", duration: 1500 });
+    toast.success("Page refreshed", { icon: "ðŸ”„", duration: 1500 });
   };
 
   useEffect(() => {
-    const raw = sessionStorage.getItem("user_info");
+    const raw = localStorage.getItem("user_info");
     if (!raw) { router.push("/login"); return; }
     const u = JSON.parse(raw) as { role?: string; name?: string };
     if (u.role !== "admin") { router.push("/login"); return; }
@@ -1649,7 +1649,7 @@ function AdminPageInner() {
   }, [router, tab]);
 
   const signOut = () => {
-    sessionStorage.clear();
+    localStorage.clear();
     document.cookie = "auth_user=; Max-Age=0; path=/";
     toast.success("Signed out");
     setTimeout(() => router.push("/login"), 800);
@@ -1708,7 +1708,7 @@ function AdminPageInner() {
         </div>
       </div>
 
-      {/* Content — key forces remount/refetch on refresh */}
+      {/* Content â€” key forces remount/refetch on refresh */}
       <main className="mx-auto max-w-7xl px-6 py-8">
         {tab === "Dashboard"  && <DashboardTab  key={`dashboard-${refreshKey}`} />}
         {tab === "Users"      && <UsersTab      key={`users-${refreshKey}`} />}
@@ -1721,3 +1721,4 @@ function AdminPageInner() {
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -198,7 +198,7 @@ export default function CreateEventPage() {
                   <textarea
                     required
                     rows={5}
-                    placeholder="Describe your event — agenda, speakers, highlights..."
+                    placeholder="Describe your event â€” agenda, speakers, highlights..."
                     value={description || ""}
                     onChange={(e) => setDescription(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all text-sm outline-none resize-none"
@@ -324,9 +324,7 @@ export default function CreateEventPage() {
 
               {imageMode === "url" ? (
                 <div>
-                  <input
-                    type="url"
-                    value={bannerUrl || ""}
+                  <input suppressHydrationWarning type="url" value={bannerUrl || ""}
                     onChange={(e) => setBannerUrl(e.target.value)}
                     placeholder="https://images.unsplash.com/..."
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 transition-all text-sm font-semibold outline-none mb-4"
@@ -407,7 +405,7 @@ export default function CreateEventPage() {
                     
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Price (₹)</label>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase">Price (â‚¹)</label>
                         <input
                           type="number"
                           min={0}
@@ -447,3 +445,4 @@ export default function CreateEventPage() {
     </div>
   );
 }
+

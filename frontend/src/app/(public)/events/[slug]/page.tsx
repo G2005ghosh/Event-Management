@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
@@ -19,7 +19,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
         if (data) {
           setEvent(data);
           setSelectedTierId(data.ticketTiers?.[0]?.id ?? "");
-          // ── Cache event so checkout page skips its own fetch ──
+          // â”€â”€ Cache event so checkout page skips its own fetch â”€â”€
           try {
             sessionStorage.setItem(`event_${data.id}`, JSON.stringify(data));
           } catch {}
@@ -30,7 +30,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
       .catch(() => setNotFound(true))
       .finally(() => setLoading(false));
 
-    // ── Preload Razorpay script now so checkout feels instant ──
+    // â”€â”€ Preload Razorpay script now so checkout feels instant â”€â”€
     if (!document.querySelector('script[src*="razorpay"]')) {
       const s = document.createElement("script");
       s.src = "https://checkout.razorpay.com/v1/checkout.js";
@@ -78,9 +78,9 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ══════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           IMMERSIVE HERO WITH PARALLAX & FLOATING TICKET WIDGET
-          ══════════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden">
 
         {/* Background */}
@@ -104,7 +104,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
         {/* Content container */}
         <div className="relative z-10 w-full max-w-[1400px] mx-auto px-6 lg:px-16 py-20 flex flex-col lg:flex-row gap-12 items-center">
 
-          {/* ── LEFT: Event info ── */}
+          {/* â”€â”€ LEFT: Event info â”€â”€ */}
           <div className="flex-1 text-white max-w-3xl animate-slide-in-left">
             <div className="flex items-center gap-2 text-sm font-semibold text-white/70 mb-6">
               <Link href="/events" className="hover:text-white transition">Events</Link>
@@ -127,7 +127,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
                 </div>
                 <div>
                   <p className="text-white/80 text-xs uppercase tracking-wider font-bold">Date & Time</p>
-                  <p>{dateStr} • {timeStr}</p>
+                  <p>{dateStr} â€¢ {timeStr}</p>
                 </div>
               </div>
 
@@ -159,7 +159,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
             </div>
           </div>
 
-          {/* ── RIGHT: Floating glass ticket widget ── */}
+          {/* â”€â”€ RIGHT: Floating glass ticket widget â”€â”€ */}
           <div className="w-full lg:w-[460px] shrink-0 animate-slide-in-right">
             <div className="relative rounded-[2rem] bg-white/95 backdrop-blur-2xl border border-white/60 shadow-2xl p-8 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-transparent to-purple-50/50 pointer-events-none" />
@@ -191,7 +191,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
                           </div>
                           <div className="text-right">
                             <p className="text-xl font-black text-slate-900">
-                              {tier.price === 0 ? "FREE" : `₹${tier.price.toLocaleString("en-IN")}`}
+                              {tier.price === 0 ? "FREE" : `â‚¹${tier.price.toLocaleString("en-IN")}`}
                             </p>
                             {soldOut && (
                               <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-red-600 bg-red-50 px-2 py-0.5 rounded-full mt-1">
@@ -212,7 +212,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
                       <button
                         onClick={() => setQuantity(Math.max(1, quantity - 1))}
                         className="flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-100 transition"
-                      >−</button>
+                      >âˆ’</button>
                       <span className="text-lg font-bold text-slate-900 w-8 text-center">{quantity}</span>
                       <button
                         onClick={() => setQuantity(Math.min(10, quantity + 1))}
@@ -226,17 +226,17 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-slate-600">Subtotal</span>
                     <span className="font-bold text-slate-900">
-                      {subtotal === 0 ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}
+                      {subtotal === 0 ? "Free" : `â‚¹${subtotal.toLocaleString("en-IN")}`}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm mb-4">
                     <span className="text-slate-600">Platform Fee</span>
-                    <span className="font-bold text-emerald-600">₹0</span>
+                    <span className="font-bold text-emerald-600">â‚¹0</span>
                   </div>
                   <div className="flex items-center justify-between pt-4 border-t border-slate-200">
                     <span className="text-base font-black uppercase tracking-wider text-slate-900">Total</span>
                     <span className="text-2xl font-black text-slate-900">
-                      {subtotal === 0 ? "Free" : `₹${subtotal.toLocaleString("en-IN")}`}
+                      {subtotal === 0 ? "Free" : `â‚¹${subtotal.toLocaleString("en-IN")}`}
                     </span>
                   </div>
                 </div>
@@ -267,9 +267,9 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════════════
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           DETAILS SECTION
-          ══════════════════════════════════════════════════ */}
+          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <section className="max-w-7xl mx-auto px-6 lg:px-12 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
 
@@ -341,7 +341,7 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
                         {(s.speaker || s.room) && (
                           <p className="text-sm text-slate-500 flex items-center gap-2">
                             {s.speaker?.name && <span>{s.speaker.name}</span>}
-                            {s.speaker && s.room && <span>•</span>}
+                            {s.speaker && s.room && <span>â€¢</span>}
                             {s.room && <span>{s.room}</span>}
                           </p>
                         )}
@@ -358,3 +358,4 @@ export default function EventDetailPage({ params }: { params: Promise<{ slug: st
     </div>
   );
 }
+

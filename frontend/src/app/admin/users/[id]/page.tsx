@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -30,7 +30,7 @@ export default function AdminUserDetailsPage({ params }: { params: Promise<{ id:
 
   useEffect(() => {
     params.then(({ id }) => {
-      const token = sessionStorage.getItem("access_token");
+      const token = localStorage.getItem("access_token");
       if (!token) {
         router.push("/login");
         return;
@@ -55,7 +55,7 @@ export default function AdminUserDetailsPage({ params }: { params: Promise<{ id:
 
   const toggleSuspend = async () => {
     if (!user) return;
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
     const t = toast.loading("Updating...");
     try {
       const res = await fetch(`${API}/admin/users/${user.id}`, {
@@ -74,7 +74,7 @@ export default function AdminUserDetailsPage({ params }: { params: Promise<{ id:
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">
       <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800 transition">
-        <span>←</span>
+        <span>â†</span>
         <span>Back to Admin Dashboard</span>
       </Link>
       
@@ -152,3 +152,4 @@ export default function AdminUserDetailsPage({ params }: { params: Promise<{ id:
     </main>
   );
 }
+

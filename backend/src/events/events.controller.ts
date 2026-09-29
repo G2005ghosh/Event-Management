@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from "@nestjs/common";
+﻿import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Req } from "@nestjs/common";
 import { EventsService } from "./events.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
@@ -7,7 +7,7 @@ export class EventsController {
   constructor(private eventsService: EventsService) {}
 
   @Get()
-  findAll(@Query() query: { category?: string; status?: string; search?: string }) {
+  findAll(@Query() query: { category?: string; status?: string; search?: string; location?: string; date?: string }) {
     return this.eventsService.findAll(query);
   }
 
@@ -51,3 +51,5 @@ export class EventsController {
     return this.eventsService.remove(id, req.user.id);
   }
 }
+
+

@@ -179,7 +179,7 @@ export default function AdminOrganizersPage() {
                     href={`/admin/organizers/${organizer.id}`}
                     className="font-bold text-sky-700 hover:text-sky-900"
                   >
-                    View →
+                    View &rarr;
                   </Link>
                 </div>
               </div>

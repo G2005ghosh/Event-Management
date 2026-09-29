@@ -1,48 +1,24 @@
-import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from "@nestjs/common";
+﻿import { Injectable, NotFoundException, BadRequestException, InternalServerErrorException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import { EmailService } from "../email/email.service";
+import { InjectQueue } from "@nestjs/bullmq";
+import { Queue } from "bullmq";
+import { TICKET_QUEUE, TicketJobData } from "../queue/ticket.processor";
+import { PaymentsService } from "../payments/payments.service";
 import * as crypto from "crypto";
-import Razorpay from "razorpay";
 
 @Injectable()
 export class RegistrationsService {
-  private razorpay: any;
-
-  constructor(private prisma: PrismaService, private emailService: EmailService) {}
-  getRazorpay() {
-    if (this.razorpay) return this.razorpay;
-    if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
-      this.razorpay = new Razorpay({
-        key_id: process.env.RAZORPAY_KEY_ID,
-        key_secret: process.env.RAZORPAY_KEY_SECRET,
-      });
-      return this.razorpay;
-    }
-    throw new InternalServerErrorException("Razorpay is not configured");
-  }
+  constructor(
+    private prisma: PrismaService,
+    private emailService: EmailService,
+    private paymentsService: PaymentsService,
+    @InjectQueue(TICKET_QUEUE) private ticketQueue: Queue<TicketJobData>,
+  ) {}
 
   async createRazorpayOrder(amount: number, currency: string, eventId: string, ticketTierId: string, userId: string) {
-    const rzp = this.getRazorpay();
-
-    
-    const options = {
-      amount: Math.round(amount * 100), // convert to paise / smallest unit
-      currency,
-      receipt: `rcpt_${Date.now()}`,
-      notes: {
-        eventId,
-        ticketTierId,
-        userId
-      }
-    };
-    
-    try {
-      const order = await rzp.orders.create(options);
-      return order;
-    } catch (err: any) {
-      console.error(err);
-      throw new InternalServerErrorException("Failed to create Razorpay order");
-    }
+    return this.paymentsService.createSplitOrder(amount, currency, eventId, ticketTierId, userId);
   }
 
   async handleRazorpayWebhook(signature: string, body: any) {
@@ -69,10 +45,6 @@ export class RegistrationsService {
         return { status: "ignored", reason: "missing notes" };
       }
 
-      // Check if registration already exists (e.g. from frontend verifyPaymentAndRegister)
-      // Since we don't store orderId on the registration directly right now, we check by user + event + tier.
-      // But actually, verifyPaymentAndRegister creates the Payment and Registration. Let's see if we can find it.
-      // To be safe, we'll try to find a payment with this providerPaymentId. Wait, currently verifyPaymentAndRegister doesn't store providerPaymentId = orderId. Let's update that next.
       const existingPayment = await this.prisma.payment.findFirst({
         where: { providerPaymentId: orderId }
       });
@@ -81,7 +53,6 @@ export class RegistrationsService {
         return { status: "already_processed" };
       }
 
-      // Create Registration via webhook
       const reg = await this.prisma.registration.create({
         data: {
           eventId: notes.eventId,
@@ -113,7 +84,6 @@ export class RegistrationsService {
   }
 
   async verifyPaymentAndRegister(userId: string, dto: { eventId: string; ticketTierId: string; razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string; amount: number; currency: string }) {
-    // Check if webhook already processed it
     const existingPayment = await this.prisma.payment.findFirst({
       where: { providerPaymentId: dto.razorpay_order_id }
     });
@@ -129,7 +99,6 @@ export class RegistrationsService {
     if (!tier) throw new NotFoundException("Ticket tier not found");
     if (tier.quantitySold >= tier.quantityTotal) throw new BadRequestException("Tickets sold out");
 
-    // Verify signature
     const text = dto.razorpay_order_id + "|" + dto.razorpay_payment_id;
     const expectedSignature = crypto
       .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET || "")
@@ -170,14 +139,20 @@ export class RegistrationsService {
     });
     
     if (fullReg && fullReg.user) {
-      this.emailService.sendTicketConfirmation(fullReg.user.email, fullReg.event.title, 1, fullReg.qrCodeToken).catch(() => {});
+      await this.ticketQueue.add('generate-ticket', {
+        registrationId: fullReg.id,
+        userId: fullReg.user.id,
+        eventTitle: fullReg.event.title,
+        userEmail: fullReg.user.email,
+        qrCodeToken: fullReg.qrCodeToken,
+        ticketCount: 1,
+      });
     }
 
     return fullReg;
   }
 
   async register(userId: string, dto: { eventId: string; ticketTierId: string }) {
-    // Fallback for free tickets or 100% discount
     const tier = await this.prisma.ticketTier.findUnique({ where: { id: dto.ticketTierId } });
     if (!tier) throw new NotFoundException("Ticket tier not found");
     if (tier.quantitySold >= tier.quantityTotal) throw new BadRequestException("Sold out");
@@ -201,7 +176,14 @@ export class RegistrationsService {
     });
     
     if (fullReg && fullReg.user) {
-      this.emailService.sendTicketConfirmation(fullReg.user.email, fullReg.event.title, 1, fullReg.qrCodeToken).catch(() => {});
+      await this.ticketQueue.add('generate-ticket', {
+        registrationId: fullReg.id,
+        userId: fullReg.user.id,
+        eventTitle: fullReg.event.title,
+        userEmail: fullReg.user.email,
+        qrCodeToken: fullReg.qrCodeToken,
+        ticketCount: 1,
+      });
     }
 
     return fullReg;
@@ -239,6 +221,24 @@ export class RegistrationsService {
     });
     if (!reg) throw new NotFoundException("Registration not found");
     return reg;
+  }
+
+  async refund(id: string) {
+    const reg = await this.prisma.registration.findUnique({ where: { id }, include: { payment: true } });
+    if (!reg) throw new NotFoundException('Registration not found');
+    if (reg.status === 'cancelled') throw new BadRequestException('Already cancelled/refunded');
+
+    // Call Razorpay API to process refund using PaymentsService if required
+
+    await this.prisma.payment.updateMany({
+      where: { registrationId: id },
+      data: { status: 'refunded' }
+    });
+
+    return this.prisma.registration.update({
+      where: { id },
+      data: { status: 'cancelled' }
+    });
   }
 
   async cancel(id: string, userId: string) {

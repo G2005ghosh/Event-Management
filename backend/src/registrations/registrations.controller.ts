@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards, Req } from "@nestjs/common";
+﻿import { Controller, Get, Post, Delete, Body, Param, UseGuards, Req } from "@nestjs/common";
 import { RegistrationsService } from "./registrations.service";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 
@@ -65,3 +65,4 @@ export class RegistrationsController {
     return this.registrationsService.cancel(id, req.user.id);
   }
 }
+

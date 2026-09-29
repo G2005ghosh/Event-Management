@@ -1,12 +1,13 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 type UserInfo = { name?: string; email?: string; role?: string };
 
 export default function Navbar() {
+  const router = useRouter();
   const [user, setUser] = useState<UserInfo | null>(null);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -18,7 +19,7 @@ export default function Navbar() {
   useEffect(() => {
     setTimeout(() => {
       setMounted(true);
-      const raw = sessionStorage.getItem("user_info");
+      const raw = localStorage.getItem("user_info");
       if (raw) {
         try { setUser(JSON.parse(raw)); } catch { setUser(null); }
       } else {
@@ -29,7 +30,7 @@ export default function Navbar() {
 
   function logout() {
     document.cookie = "auth_user=; path=/; max-age=0";
-    sessionStorage.clear();
+    localStorage.clear();
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = "/";
   }
@@ -122,3 +123,4 @@ export default function Navbar() {
     </header>
   );
 }
+

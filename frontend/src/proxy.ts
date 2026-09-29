@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const authCookie = request.cookies.get("auth_user")?.value;
 
@@ -25,8 +25,10 @@ export function middleware(request: NextRequest) {
     }
 
     // Organizer-only routes (not for attendees or admins accessing organizer panel)
+    const organizerRoutes = ["/dashboard", "/analytics", "/events/manage", "/events/create", "/sponsors", "/vendors", "/staff", "/stalls", "/check-in", "/settings"];
+    const isOrganizerRoute = organizerRoutes.some(r => pathname.startsWith(r));
     if (
-      (pathname.startsWith("/dashboard") || pathname.startsWith("/analytics")) &&
+      isOrganizerRoute &&
       user.role !== "organizer" && user.role !== "admin"
     ) {
       return NextResponse.redirect(new URL("/events", request.url));
@@ -43,14 +45,16 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/events",
     "/events/:path*",
-    "/dashboard",
     "/dashboard/:path*",
-    "/analytics",
     "/analytics/:path*",
     "/checkout/:path*",
-    "/admin",
     "/admin/:path*",
+    "/sponsors/:path*",
+    "/vendors/:path*",
+    "/staff/:path*",
+    "/stalls/:path*",
+    "/check-in/:path*",
+    "/settings/:path*",
   ],
 };

@@ -1,4 +1,4 @@
-import { Injectable, ConflictException, UnauthorizedException, NotFoundException, BadRequestException } from "@nestjs/common";
+﻿import { Injectable, ConflictException, UnauthorizedException, NotFoundException, BadRequestException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../prisma/prisma.service";
 import * as bcrypt from "bcryptjs";
@@ -87,7 +87,7 @@ export class AuthService {
 
     // Send OTP via email (if we have an email, even if they searched by phone we send to email for now)
     // In a real app we'd use Twilio here for phone
-    await this.emailService.sendPasswordResetOtp(user.email, user.name, otp).catch(() => {});
+    await this.emailService.sendPasswordResetOtp(user.email, user.name, otp);
     
     return { message: "OTP sent successfully" };
   }
@@ -129,3 +129,4 @@ export class AuthService {
     };
   }
 }
+

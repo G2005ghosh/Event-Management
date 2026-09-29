@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,13 +34,14 @@ const ROLE_CONFIG: Record<Role, { label: string; hint: string; redirect: string;
   },
   admin: {
     label: "Admin",
-    hint: "Full platform access — users, events, settings.",
+    hint: "Full platform access â€” users, events, settings.",
     redirect: "/admin",
     color: "bg-red-600",
   },
 };
 
 export default function LoginPage() {
+  const router = useRouter();
   const fromUrl = typeof window === "undefined"
     ? ""
     : new URLSearchParams(window.location.search).get("from") || "";
@@ -76,12 +78,13 @@ export default function LoginPage() {
         role: realRole,
       });
 
+      // eslint-disable-next-line react-hooks/immutability
       document.cookie = `auth_user=${encodeURIComponent(userPayload)}; path=/; max-age=604800; SameSite=Lax`;
-      sessionStorage.setItem("access_token", result.access_token);
-      sessionStorage.setItem("user_info", userPayload);
+      localStorage.setItem("access_token", result.access_token);
+      localStorage.setItem("user_info", userPayload);
 
       const destination = fromUrl || ROLE_CONFIG[realRole as Role]?.redirect || "/events";
-      window.location.href = destination;
+      router.push(destination);
     } catch (err: any) {
       const msg = err?.response?.data?.message;
       setServerError(msg ? (Array.isArray(msg) ? msg.join(", ") : msg) : "Invalid email or password. Please try again.");
@@ -213,3 +216,4 @@ export default function LoginPage() {
     </main>
   );
 }
+

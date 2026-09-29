@@ -232,8 +232,13 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <button
-            type="submit"
+                    <div className="flex items-start gap-2 pt-2">
+            <input required type="checkbox" id="terms" className="mt-1 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <label htmlFor="terms" className="text-xs text-slate-500 font-medium">
+              I agree to the <Link href="/terms" className="text-blue-600 hover:underline">Terms of Service</Link> and <Link href="/privacy" className="text-blue-600 hover:underline">Privacy Policy</Link>.
+            </label>
+          </div>
+          <button type="submit"
             disabled={isSubmitting}
             className="w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-indigo-600 transition hover:shadow-blue-500/40 disabled:opacity-60 cursor-pointer"
           >
@@ -251,3 +256,4 @@ export default function RegisterPage() {
     </main>
   );
 }
+

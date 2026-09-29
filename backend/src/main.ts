@@ -2,12 +2,14 @@ import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { json, urlencoded } from "express";
 import helmet from "helmet";
+import { AuditInterceptor } from "./common/interceptors/audit.interceptor";
+import { PrismaService } from "./prisma/prisma.service";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
   // Security Headers
-  app.use(helmet());
+  app.use(helmet({ crossOriginResourcePolicy: false }));
   
 
   // Increase payload limits to accommodate Base64 image uploads
@@ -38,7 +40,16 @@ async function bootstrap() {
     credentials: true,
   });
   
+  app.use((req: any, res: any, next: any) => {
+    console.log(`[INCOMING] ${req.method} ${req.url}`);
+    next();
+  });
+
   app.setGlobalPrefix("api");
+
+  // Global Audit Interceptor — logs all POST/PUT/PATCH/DELETE automatically
+  const prisma = app.get(PrismaService);
+  app.useGlobalInterceptors(new AuditInterceptor(prisma));
   
   const port = process.env.PORT || 3001;
   await app.listen(port);

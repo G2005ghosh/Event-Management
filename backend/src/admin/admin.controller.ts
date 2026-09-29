@@ -1,4 +1,4 @@
-import {
+﻿import {
   Controller, Get, Put, Post, Delete,
   Param, Body, Query, Request, UseGuards, ParseIntPipe, DefaultValuePipe,
 } from "@nestjs/common";
@@ -13,13 +13,13 @@ import { AdminService } from "./admin.service";
 export class AdminController {
   constructor(private adminService: AdminService) {}
 
-  /* ── Analytics ── */
+  /* â”€â”€ Analytics â”€â”€ */
   @Get("analytics")
   getAnalytics() {
     return this.adminService.getAnalytics();
   }
 
-  /* ── Users ── */
+  /* â”€â”€ Users â”€â”€ */
   @Get("users")
   getUsers(
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -48,7 +48,7 @@ export class AdminController {
     return this.adminService.deleteUser(req.user.id, id);
   }
 
-  /* ── Organizers ── */
+  /* â”€â”€ Organizers â”€â”€ */
   @Get("organizers")
   getOrganizers(@Query("status") status?: string, @Query("search") search?: string) {
     return this.adminService.getOrganizers(status, search);
@@ -69,7 +69,12 @@ export class AdminController {
     return this.adminService.updateOrganizerStatus(req.user.id, id, "rejected");
   }
 
-  /* ── Events ── */
+  @Put("organizers/:id/suspend")
+  suspendOrganizer(@Request() req: any, @Param("id") id: string) {
+    return this.adminService.updateOrganizerStatus(req.user.id, id, "suspended");
+  }
+
+  /* â”€â”€ Events â”€â”€ */
   @Get("events")
   getAllEvents(
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
@@ -99,13 +104,13 @@ export class AdminController {
     return this.adminService.adminDeleteEvent(req.user.id, id);
   }
 
-  /* ── Payments (attendee → platform) ── */
+  /* â”€â”€ Payments (attendee â†’ platform) â”€â”€ */
   @Get("payments")
   getPayments() {
     return this.adminService.getPayments();
   }
 
-  /* ── Payouts ── */
+  /* â”€â”€ Payouts â”€â”€ */
   @Get("payouts")
   getPayouts(@Query("status") status?: string) {
     return this.adminService.getPayouts(status);
@@ -129,11 +134,34 @@ export class AdminController {
     return this.adminService.rejectPayout(req.user.id, id);
   }
 
-  /* ── Audit Logs ── */
+  /* â”€â”€ Audit Logs â”€â”€ */
   @Get("audit-logs")
   getAuditLogs(
     @Query("limit", new DefaultValuePipe(50), ParseIntPipe) limit: number,
   ) {
     return this.adminService.getAuditLogs(limit);
   }
+
+  /* -- Subscription Plans -- */
+  @Get("subscription-plans")
+  getSubscriptionPlans() {
+    return this.adminService.getSubscriptionPlans();
+  }
+
+  @Post("subscription-plans")
+  createSubscriptionPlan(@Body() body: any) {
+    return this.adminService.createSubscriptionPlan(body);
+  }
+
+  @Put("subscription-plans/:id")
+  updateSubscriptionPlan(@Param("id") id: string, @Body() body: any) {
+    return this.adminService.updateSubscriptionPlan(id, body);
+  }
+
+  @Delete("subscription-plans/:id")
+  deleteSubscriptionPlan(@Param("id") id: string) {
+    return this.adminService.deleteSubscriptionPlan(id);
+  }
 }
+
+

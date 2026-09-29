@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { getOrganizerStats, updateEvent, deleteEvent } from "@/lib/api";
+import { Onboarding } from "./onboarding";
+import { api, getOrganizerStats, updateEvent, deleteEvent } from "@/lib/api";
 import {
   BarChart,
   Bar,
@@ -26,13 +27,22 @@ export default function OrganizerDashboard() {
   const [loading, setLoading] = useState(true);
   const [userName, setUserName] = useState("Organizer");
   const [filter, setFilter] = useState("all");
+  const [kycData, setKycData] = useState<any>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem("user_info");
+      const raw = localStorage.getItem("user_info");
       if (raw) {
         const u = JSON.parse(raw);
         setUserName(u.name || u.email?.split("@")[0] || "Organizer");
+
+          api.get("/organizer/kyc").then((res) => {
+            setKycData(res.data);
+            if (!res.data.companyName || res.data.kycStatus === "NONE") {
+              setShowOnboarding(true);
+            }
+          }).catch(() => {});
       }
     } catch {}
 
@@ -239,7 +249,7 @@ export default function OrganizerDashboard() {
                           <p className="font-bold text-slate-900 truncate max-w-[250px]">{event.title}</p>
                           <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                             {new Date(event.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                            {event.city ? ` · ${event.city}` : ""}
+                            {event.city ? ` Â· ${event.city}` : ""}
                           </p>
                         </td>
                         <td className="py-4 pr-4">
@@ -312,3 +322,5 @@ export default function OrganizerDashboard() {
     </div>
   );
 }
+
+

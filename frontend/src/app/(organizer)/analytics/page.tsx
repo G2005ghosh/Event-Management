@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useMemo } from "react";
 import { getOrganizerStats } from "@/lib/api";
@@ -22,7 +22,7 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem("user_info");
+      const raw = localStorage.getItem("user_info");
       if (raw) {
         const u = JSON.parse(raw);
         setUserName(u.name || u.email?.split("@")[0] || "Organizer");
@@ -202,7 +202,7 @@ export default function AnalyticsPage() {
                     axisLine={false} 
                     tickLine={false} 
                     tick={{ fontSize: 12, fill: '#64748b' }} 
-                    tickFormatter={(val) => `₹${(val / 1000)}k`}
+                    tickFormatter={(val) => `â‚¹${(val / 1000)}k`}
                   />
                   <Tooltip 
                     contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
@@ -318,3 +318,4 @@ export default function AnalyticsPage() {
     </div>
   );
 }
+

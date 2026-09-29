@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, use, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,6 +8,7 @@ import QRCode from "react-qr-code";
 import { fetchEventById, createRazorpayOrder, verifyRazorpayPayment, registerForEvent } from "@/lib/api";
 
 export default function CheckoutPage({ params }: { params: Promise<{ eventId: string }> }) {
+  const router = useRouter();
   const resolvedParams = use(params);
   const searchParams = useSearchParams();
   const initialTierId = searchParams.get("tier");
@@ -16,6 +18,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
 
   const [selectedTierId, setSelectedTierId] = useState<string>("");
   const [ticketCount, setTicketCount] = useState(1);
+  const [selectedAddons, setSelectedAddons] = useState<Record<string, number>>({});
   const [promoCode, setPromoCode] = useState("");
   const [discountPercent, setDiscountPercent] = useState(0);
   const [promoMessage, setPromoMessage] = useState("");
@@ -26,7 +29,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
 
-  // ── Load Razorpay only if not already injected by event detail page ──
+  // â”€â”€ Load Razorpay only if not already injected by event detail page â”€â”€
   useEffect(() => {
     if (!document.querySelector('script[src*="razorpay"]')) {
       const script = document.createElement("script");
@@ -38,17 +41,17 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
 
     // Auth check
   useEffect(() => {
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
     if (!token) {
       alert("You must be logged in to buy tickets.");
-      window.location.href = `/login?redirect=/checkout/${resolvedParams.eventId}`;
+      router.push(`/login?redirect=/checkout/${resolvedParams.eventId}`);
     }
   }, [resolvedParams.eventId]);
 
   useEffect(() => {
     const eventId = resolvedParams.eventId;
 
-    // ── Try sessionStorage cache first (populated by event detail page) ──
+    // â”€â”€ Try localStorage cache first (populated by event detail page) â”€â”€
     try {
       const cached = sessionStorage.getItem(`event_${eventId}`);
       if (cached) {
@@ -67,7 +70,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
       }
     } catch {}
 
-    // ── No cache — fetch from API ──
+    // â”€â”€ No cache â€” fetch from API â”€â”€
     fetchEventById(eventId).then((data) => {
       setEvent(data);
       if (data?.ticketTiers?.length > 0) {
@@ -95,7 +98,9 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
   }
 
   const selectedTier = event.ticketTiers?.find((t: any) => t.id === selectedTierId) || event.ticketTiers?.[0];
-  const subtotal = selectedTier ? selectedTier.price * ticketCount : 0;
+  const addonTotal = (event?.addOns || []).reduce((sum: number, a: any) => sum + (a.price * (selectedAddons[a.id] || 0)), 0);
+  const baseTotal = selectedTier ? selectedTier.price * ticketCount : 0;
+  const subtotal = baseTotal + addonTotal;
   const discountAmount = (subtotal * discountPercent) / 100;
   const grandTotal = Math.max(0, subtotal - discountAmount);
 
@@ -228,7 +233,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
       <main className="mx-auto max-w-2xl px-6 py-12">
         <div className="rounded-2xl border-2 border-emerald-600 bg-white p-8 text-center shadow-lg">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-3xl text-emerald-600">
-            ✓
+            âœ“
           </div>
           <span className="mt-4 inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-700">
             Registration Confirmed
@@ -243,7 +248,7 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
               <div>
                 <p className="text-xs uppercase font-medium text-neutral-500">Event</p>
                 <h3 className="font-bold text-neutral-900 text-lg">{confirmedBooking.eventName}</h3>
-                <p className="text-xs text-neutral-600 mt-1">📍 {confirmedBooking.venue}</p>
+                <p className="text-xs text-neutral-600 mt-1">ðŸ“ {confirmedBooking.venue}</p>
               </div>
               <div className="text-center sm:text-right">
                 <span className="rounded bg-neutral-900 px-3 py-1 text-xs font-semibold text-white">
@@ -349,9 +354,26 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
                     <p className="text-sm text-white/60 mt-1">Qty: {ticketCount}</p>
                   </div>
                   <p className="font-bold text-lg text-white">
-                    {selectedTier?.price === 0 ? "Free" : `${selectedTier?.currency} ${subtotal.toLocaleString()}`}
+                    {selectedTier?.price === 0 ? "Free" : `${selectedTier?.currency} ${baseTotal.toLocaleString()}`}
                   </p>
                 </div>
+                  {Object.entries(selectedAddons).map(([id, qty]) => {
+                    if (!qty) return null;
+                    const addon = event.addOns.find((a: any) => a.id === id);
+                    if (!addon) return null;
+                    return (
+                      <div key={id} className="flex justify-between items-center mt-3 pt-3 border-t border-white/10">
+                        <div>
+                          <p className="font-medium text-white">{addon.name}</p>
+                          <p className="text-sm text-white/60 mt-1">Qty: {qty}</p>
+                        </div>
+                        <p className="font-bold text-lg text-white">
+                          {addon.currency} {(addon.price * (qty as number)).toLocaleString()}
+                        </p>
+                      </div>
+                    );
+                  })}
+
                 
                 {discountPercent > 0 && (
                   <div className="flex justify-between items-center text-sm font-bold text-emerald-400 bg-emerald-400/10 px-3 py-2 rounded-lg border border-emerald-400/20">
@@ -550,3 +572,5 @@ export default function CheckoutPage({ params }: { params: Promise<{ eventId: st
     </div>
   );
 }
+
+

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+﻿import { Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { v2 as cloudinary } from "cloudinary";
 
@@ -39,7 +39,7 @@ export class EventsService {
     };
   }
 
-  async findAll(query: { category?: string; status?: string; search?: string }) {
+  async findAll(query: { category?: string; status?: string; search?: string; location?: string; date?: string }) {
     const where: any = {};
     if (query.status) where.status = query.status;
     else where.status = "published";
@@ -50,6 +50,32 @@ export class EventsService {
         { description: { contains: query.search, mode: "insensitive" } },
       ];
     }
+    if (query.location) {
+      where.OR = [
+        ...(where.OR || []),
+        { city: { contains: query.location, mode: "insensitive" } },
+        { country: { contains: query.location, mode: "insensitive" } },
+        { address: { contains: query.location, mode: "insensitive" } },
+      ];
+    }
+    
+    if (query.date) {
+      const today = new Date();
+      if (query.date === 'today') {
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        where.startDate = { gte: today, lt: tomorrow };
+      } else if (query.date === 'week') {
+        const nextWeek = new Date(today);
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        where.startDate = { gte: today, lt: nextWeek };
+      } else if (query.date === 'month') {
+        const nextMonth = new Date(today);
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        where.startDate = { gte: today, lt: nextMonth };
+      }
+    }
+
     return this.prisma.event.findMany({
       where,
       include: { ticketTiers: true, organizer: { include: { user: { select: { name: true } } } } },
@@ -123,6 +149,10 @@ export class EventsService {
     return event;
   }
 
+  async getAttendees(id: string) {
+    return this.prisma.registration.findMany({ where: { eventId: id }, include: { user: { select: { name: true, email: true } }, ticketTier: true }, orderBy: { createdAt: 'desc' } });
+  }
+
   async update(id: string, userId: string, data: any) {
     const event = await this.prisma.event.findUnique({ where: { id }, include: { organizer: true } });
     if (!event) throw new NotFoundException("Event not found");
@@ -164,3 +194,5 @@ export class EventsService {
     return { events, totalAttendees, totalRevenue };
   }
 }
+
+

@@ -1,4 +1,4 @@
-import { EventItem } from "@/types/event";
+﻿import { EventItem } from "@/types/event";
 import axios from "axios";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api";
@@ -12,7 +12,7 @@ export const api = axios.create({
 // Attach JWT access_token to every request
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token");
     if (token && !token.startsWith("demo-token")) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -25,8 +25,8 @@ api.interceptors.request.use((config) => {
 export async function loginUser(email: string, password: string) {
   const { data } = await api.post("/auth/login", { email, password });
   if (data.access_token) {
-    sessionStorage.setItem("access_token", data.access_token);
-    sessionStorage.setItem("user_info", JSON.stringify(data.user));
+    localStorage.setItem("access_token", data.access_token);
+    localStorage.setItem("user_info", JSON.stringify(data.user));
   }
   return data;
 }
@@ -41,8 +41,8 @@ export async function registerUser(payload: {
 }) {
   const { data } = await api.post("/auth/register", payload);
   if (data.access_token) {
-    sessionStorage.setItem("access_token", data.access_token);
-    sessionStorage.setItem("user_info", JSON.stringify(data.user));
+    localStorage.setItem("access_token", data.access_token);
+    localStorage.setItem("user_info", JSON.stringify(data.user));
   }
   return data;
 }
@@ -74,6 +74,8 @@ export async function fetchEvents(params?: {
   category?: string;
   search?: string;
   status?: string;
+  location?: string;
+  date?: string;
 }): Promise<EventItem[]> {
   try {
     const { data } = await api.get("/events", { params });
@@ -199,4 +201,5 @@ export async function rejectAdminPayout(id: string) {
   const { data } = await api.put(`/admin/payouts/${id}/reject`);
   return data;
 }
+
 
