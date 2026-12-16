@@ -48,7 +48,7 @@ export class AppController {
             <div class="name">${reg.user.name}</div>
             <div class="certify">has successfully participated in the event</div>
             <div class="event">${reg.event.title}</div>
-            <div class="date">Issued on: ${new Date().toLocaleDateString()}</div>
+            <div class="date">Issued on: ${new Date().toISOString().split('T')[0]}</div>
             <div class="badge">OFFICIAL<br/>PARTICIPANT</div>
           </div>
           <script>window.print();</script>

@@ -58,7 +58,7 @@ export class EventsService {
         { address: { contains: query.location, mode: "insensitive" } },
       ];
     }
-    
+
     if (query.date) {
       const today = new Date();
       if (query.date === 'today') {
@@ -131,11 +131,11 @@ export class EventsService {
       }
     }
     const slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
-    
+
     if (data.bannerUrl) {
       data.bannerUrl = await processBannerUrl(data.bannerUrl);
     }
-    
+
     const { ticketTiers, ...eventData } = data;
     const event = await this.prisma.event.create({
       data: {
@@ -157,11 +157,11 @@ export class EventsService {
     const event = await this.prisma.event.findUnique({ where: { id }, include: { organizer: true } });
     if (!event) throw new NotFoundException("Event not found");
     if (event.organizer.userId !== userId) throw new ForbiddenException();
-    
+
     if (data.bannerUrl) {
       data.bannerUrl = await processBannerUrl(data.bannerUrl);
     }
-    
+
     return this.prisma.event.update({ where: { id }, data, include: { ticketTiers: true } });
   }
 
@@ -194,5 +194,3 @@ export class EventsService {
     return { events, totalAttendees, totalRevenue };
   }
 }
-
-

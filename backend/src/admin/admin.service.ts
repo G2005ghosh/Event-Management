@@ -249,7 +249,7 @@ export class AdminService {
         ...eventData,
         slug,
         organizerId: organizer.id,
-        startDate: dto.startDate ? new Date(dto.startDate) : new Date(),
+        startDate: dto.startDate ? new Date(dto.startDate) : new Date().toISOString(),
         endDate: dto.endDate ? new Date(dto.endDate) : new Date(Date.now() + 86400000),
         status: dto.status || "published",
         ticketTiers: ticketTiers ? { create: ticketTiers } : undefined,

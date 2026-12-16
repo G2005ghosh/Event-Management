@@ -1,4 +1,4 @@
-﻿import { NotificationsModule } from './notifications/notifications.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -26,8 +26,7 @@ import { QueueModule } from './queue/queue.module';
     ConfigModule.forRoot({ isGlobal: true }),
     // Rate Limiting: 60 requests per 60 seconds (1 min) by default
     ThrottlerModule.forRootAsync({
-      imports: [
-    ScheduleModule.forRoot(),ConfigModule],
+      imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => [{
         ttl: 60000,
@@ -42,7 +41,11 @@ import { QueueModule } from './queue/queue.module';
     AdminModule,
     EmailModule,
     OrganizerModule,
-    PortalModule, PaymentsModule, StaffModule, TasksModule, CrmModule
+    PortalModule, 
+    PaymentsModule, 
+    StaffModule, 
+    TasksModule, 
+    CrmModule
   ],
   controllers: [RazorpayWebhookController],
   providers: [
@@ -53,10 +56,3 @@ import { QueueModule } from './queue/queue.module';
   ],
 })
 export class AppModule {}
-
-
-
-
-
-
-

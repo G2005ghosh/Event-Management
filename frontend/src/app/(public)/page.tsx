@@ -721,7 +721,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="border-t border-slate-800 pt-8 text-center text-sm">
-            <p>&copy; {new Date().getFullYear()} Gatherly. Built for India&apos;s event ecosystem.</p>
+            <p>&copy; {new Date().getUTCFullYear()} Gatherly. Built for India&apos;s event ecosystem.</p>
           </div>
         </div>
       </footer>
