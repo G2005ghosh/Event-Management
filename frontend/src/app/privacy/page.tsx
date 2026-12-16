@@ -2,30 +2,35 @@ import Link from "next/link";
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-[#f4faff] text-slate-900 pt-32 pb-20 px-6">
-      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl p-10 md:p-16 border-2 border-slate-100">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-8">Privacy Policy</h1>
+    <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] pt-32 pb-20 px-6">
+      <div className="max-w-4xl mx-auto bg-white rounded-[40px] shadow-2xl shadow-slate-200/50 p-10 md:p-16 border-2 border-slate-50">
+        <p className="text-orange-600 font-black uppercase tracking-widest text-sm mb-4">Legal & Trust</p>
+        <h1 className="text-4xl md:text-6xl font-black text-[#1e293b] tracking-tight mb-12">Privacy Policy</h1>
         
-        <div className="prose prose-lg text-slate-600 max-w-none space-y-6">
-          <p><strong>Last Updated: October 2026</strong></p>
+        <div className="prose prose-lg text-[#64748b] max-w-none space-y-8 font-medium leading-relaxed">
+          <p className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm font-bold">Last Updated: December 2026</p>
           
-          <p>Gatherly ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how your personal information is collected, used, and disclosed by Gatherly.</p>
+          <p>Gatherly Systems Pvt Ltd ("Gatherly") is built on a foundation of trust. We design our platform to collect only the data necessary to provide a world-class event experience.</p>
 
-          <h2 className="text-2xl font-bold text-slate-900 mt-8 mb-4">1. Information We Collect</h2>
-          <p>We collect information you provide directly to us when you create an account, purchase a ticket, or contact support. This may include your name, email address, phone number, and billing information.</p>
+          <section>
+            <h2 className="text-2xl font-black text-[#1e293b] mb-4 tracking-tight">1. Data Architecture</h2>
+            <p>We collect identity data (Name, Email, Phone) provided during registration. For organizers, we maintain business verification data required by financial regulators for INR payouts.</p>
+          </section>
 
-          <h2 className="text-2xl font-bold text-slate-900 mt-8 mb-4">2. Payment Processing</h2>
-          <p>All ticket transactions on Gatherly are securely processed through <strong>Razorpay</strong>. We do not store your credit card numbers, UPI PINs, or raw bank details on our servers. Razorpay securely handles all financial data in compliance with RBI regulations.</p>
+          <section>
+            <h2 className="text-2xl font-black text-[#1e293b] mb-4 tracking-tight">2. Financial Security</h2>
+            <p>All transactional data is handled by <strong>Razorpay</strong>. Gatherly never stores raw card numbers or UPI credentials. We utilize bank-grade encryption for all data in transit.</p>
+          </section>
 
-          <h2 className="text-2xl font-bold text-slate-900 mt-8 mb-4">3. How We Use Your Information</h2>
-          <p>We use the information we collect to operate our platform, process your transactions, send you e-tickets via Brevo email services, and communicate with you regarding event updates or cancellations.</p>
+          <section>
+            <h2 className="text-2xl font-black text-[#1e293b] mb-4 tracking-tight">3. Data Stewardship</h2>
+            <p>We do not sell your personal data to third-party advertisers. Data shared with Event Organizers is strictly for check-in logistics and essential event updates.</p>
+          </section>
 
-          <h2 className="text-2xl font-bold text-slate-900 mt-8 mb-4">4. Sharing with Organizers</h2>
-          <p>When you purchase a ticket to an event, we share your name and email with the Organizer of that specific event so they can manage check-ins and send event-specific communications. Organizers are prohibited from using this data for unrelated marketing without your consent.</p>
-
-          <div className="mt-12 pt-8 border-t border-slate-100">
-            <Link href="/" className="text-blue-600 font-bold hover:text-blue-800 transition-colors">
-              &larr; Back to Home
+          <div className="mt-16 pt-10 border-t border-slate-100">
+            <Link href="/" className="text-orange-600 font-black hover:text-orange-700 transition-all flex items-center gap-2 group text-lg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-5 h-5 group-hover:-translate-x-1 transition-transform"><path d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+              Back to Home
             </Link>
           </div>
         </div>

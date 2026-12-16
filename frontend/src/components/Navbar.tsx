@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -14,7 +14,7 @@ export default function Navbar() {
 
   // Hide navbar on admin pages
   const isAdminPage = pathname?.startsWith("/admin");
-  const hideActionLinks = pathname === "/" || pathname === "/login" || pathname === "/register";
+  const hideActionLinks = pathname === "/login" || pathname === "/register";
 
   useEffect(() => {
     setTimeout(() => {
@@ -42,38 +42,42 @@ export default function Navbar() {
   const isAdmin = user?.role === "admin";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-sm print:hidden">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
+    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md shadow-sm print:hidden">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-cyan-500 shadow-md shadow-blue-500/20 text-white font-black text-lg group-hover:scale-105 transition">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 shadow-md shadow-orange-500/20 text-white font-black text-xl group-hover:scale-105 transition">
             G
           </div>
-          <span className="text-xl font-black tracking-tight text-slate-900 group-hover:text-blue-600 transition">
-            Gather<span className="text-blue-600">ly</span>
+          <span className="text-2xl font-black tracking-tight text-slate-900 group-hover:text-orange-600 transition">
+            Gather<span className="text-orange-600">ly</span>
           </span>
         </Link>
 
         {/* Nav links */}
-        <div className="flex items-center gap-1 text-sm font-medium text-slate-600">
-          {!hideActionLinks && (
-            <Link href="/events" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-blue-600 transition">
-              Explore Events
-            </Link>
-          )}
+        <div className="hidden md:flex items-center gap-2 text-sm font-semibold text-slate-600">
+          <Link href="/events" className="rounded-xl px-4 py-2 hover:bg-orange-50 hover:text-orange-600 transition">
+            Explore Events
+          </Link>
+          <Link href="/about" className="rounded-xl px-4 py-2 hover:bg-orange-50 hover:text-orange-600 transition">
+            About Us
+          </Link>
+          <Link href="/support" className="rounded-xl px-4 py-2 hover:bg-orange-50 hover:text-orange-600 transition">
+            Support
+          </Link>
 
           {mounted && isAdmin && (
-            <Link href="/admin" className="rounded-lg px-3 py-2 text-red-600 hover:bg-red-50 font-bold transition">
+            <Link href="/admin" className="rounded-xl px-4 py-2 text-red-600 hover:bg-red-50 font-bold transition">
               Admin Panel
             </Link>
           )}
 
           {mounted && isOrganizer && (
             <>
-              <Link href="/dashboard" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-blue-600 transition">
+              <Link href="/dashboard" className="rounded-xl px-4 py-2 hover:bg-orange-50 hover:text-orange-600 transition">
                 Dashboard
               </Link>
-              <Link href="/analytics" className="rounded-lg px-3 py-2 hover:bg-slate-100 hover:text-blue-600 transition">
+              <Link href="/analytics" className="rounded-xl px-4 py-2 hover:bg-orange-50 hover:text-orange-600 transition">
                 Analytics
               </Link>
             </>
@@ -84,18 +88,18 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           {mounted && user ? (
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-1.5">
-                <div className={`h-2 w-2 rounded-full ${
-                  isAdmin ? "bg-red-500" : isOrganizer ? "bg-blue-500" : "bg-emerald-500"
+              <div className="hidden sm:flex items-center gap-2.5 rounded-2xl bg-slate-100 px-4 py-2">
+                <div className={`h-2.5 w-2.5 rounded-full ${
+                  isAdmin ? "bg-red-500" : isOrganizer ? "bg-orange-500" : "bg-emerald-500"
                 }`} />
-                <span className="text-xs font-semibold text-slate-700">
+                <span className="text-xs font-bold text-slate-700">
                   {user.name || user.email?.split("@")[0]}
                 </span>
-                <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                   isAdmin
                     ? "bg-red-100 text-red-700"
                     : isOrganizer
-                    ? "bg-blue-100 text-blue-700"
+                    ? "bg-orange-100 text-orange-700"
                     : "bg-emerald-100 text-emerald-700"
                 }`}>
                   {user.role}
@@ -103,17 +107,17 @@ export default function Navbar() {
               </div>
               <button
                 onClick={logout}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-red-600 hover:border-red-200 transition"
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 hover:text-red-600 hover:border-red-200 transition shadow-sm"
               >
                 Sign Out
               </button>
             </div>
           ) : !hideActionLinks ? (
-            <div className="flex items-center gap-2">
-              <Link href="/login" className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+            <div className="flex items-center gap-3">
+              <Link href="/login" className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-sm transition">
                 Sign In
               </Link>
-              <Link href="/register" className="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-blue-500/20 hover:from-blue-700 hover:to-indigo-700 transition">
+              <Link href="/register" className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-700 transition">
                 Get Started
               </Link>
             </div>
@@ -123,4 +127,3 @@ export default function Navbar() {
     </header>
   );
 }
-

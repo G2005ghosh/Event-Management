@@ -14,12 +14,12 @@ const HERO_TICKETS = [
     date: "Dec 27, 2026",
     time: "16:00 IST",
     admit: "1 Person",
-    gradient: "from-blue-600 via-indigo-600 to-violet-600",
+    gradient: "from-orange-600 via-amber-600 to-yellow-500",
     badge1Label: "Payment",
     badge1Value: "Confirmed",
     badge2Subtitle: "Streaming Now",
     badge2Title: "Tech Summit Live",
-    badge2IconBg: "bg-blue-500",
+    badge2IconBg: "bg-orange-500",
   },
   {
     type: "EARLY BIRD",
@@ -29,12 +29,12 @@ const HERO_TICKETS = [
     date: "Nov 15, 2026",
     time: "09:00 IST",
     admit: "2 Persons",
-    gradient: "from-emerald-600 via-teal-600 to-cyan-600",
+    gradient: "from-blue-600 via-indigo-600 to-violet-600",
     badge1Label: "Seats",
     badge1Value: "Secured",
     badge2Subtitle: "Session",
     badge2Title: "React 19 Deep Dive",
-    badge2IconBg: "bg-emerald-500",
+    badge2IconBg: "bg-blue-500",
   },
   {
     type: "FRONT ROW",
@@ -54,50 +54,35 @@ const HERO_TICKETS = [
 ];
 
 const STATS = [
-  { value: "50K+", label: "Events Hosted", icon: "M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" },
-  { value: "2.4M+", label: "Tickets Sold", icon: "M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" },
-  { value: "180+", label: "Indian Cities", icon: "M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" },
-  { value: "98%", label: "Satisfaction", icon: "M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" },
+  { value: "50K+", label: "Events Managed", icon: "M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3z M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2z M12 20c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" },
+  { value: "2.4M+", label: "Tickets Issued", icon: "M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" },
+  { value: "180+", label: "Partner Cities", icon: "M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" },
+  { value: "99.9%", label: "Platform Uptime", icon: "M13 10V3L4 14h7v7l9-11h-7z" },
 ];
 
 const FEATURES = [
-  { title: "Real-Time Analytics", desc: "Live dashboards tracking sales, revenue, and attendance as they happen.", color: "text-blue-600", bg: "bg-blue-100", icon: "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" },
-  { title: "Smart Ticketing", desc: "Multiple tiers, promo codes, early bird pricing - all configurable in minutes.", color: "text-violet-600", bg: "bg-violet-100", icon: "M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" },
-  { title: "QR Check-In", desc: "Contactless, fraud-proof entry - attendees just scan and walk in.", color: "text-emerald-600", bg: "bg-emerald-100", icon: "M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" },
-  { title: "INR Payments", desc: "UPI, cards, net banking, wallets - all in rupees, zero currency headaches.", color: "text-amber-600", bg: "bg-amber-100", icon: "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" },
-  { title: "Speaker Management", desc: "Add bios, session timelines, and venue maps to your event page effortlessly.", color: "text-rose-600", bg: "bg-rose-100", icon: "M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" },
-  { title: "Promo Engine", desc: "Coupons, group discounts, flash sales - boost registrations at the right time.", color: "text-cyan-600", bg: "bg-cyan-100", icon: "M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z M6 6h.008v.008H6V6z" },
-];
-
-const STEPS = [
-  { num: "1", title: "Discover", desc: "Find events across India by city or category.", color: "text-blue-600", bg: "bg-blue-50" },
-  { num: "2", title: "Book", desc: "Pay securely via UPI or card & get your e-ticket.", color: "text-violet-600", bg: "bg-violet-50" },
-  { num: "3", title: "Experience", desc: "Scan your QR at the venue. Enjoy the moment.", color: "text-emerald-600", bg: "bg-emerald-50" },
+  { title: "Global Scale Ticketing", desc: "Handle massive traffic bursts with our auto-scaling infrastructure. From local workshops to national music festivals.", color: "text-orange-600", bg: "bg-orange-100", icon: "M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5c0 .621.504 1.125 1.125 1.125m17.25-1.125c0 .621-.504 1.125-1.125 1.125m1.125-1.125V11.25c0-4.417-3.582-8.25-8.25-8.25S5.25 6.833 5.25 11.25v7.125m15 0a1.125 1.125 0 00-1.125-1.125M3.375 19.5V11.25c0-4.417 3.582-8.25 8.25-8.25s8.25 3.833 8.25 8.25" },
+  { title: "Deep Revenue Analytics", desc: "Track every rupee in real-time. Understand your audience demographics and peak purchasing times with interactive charts.", color: "text-blue-600", bg: "bg-blue-100", icon: "M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" },
+  { title: "Secure Check-In Suite", desc: "Professional-grade QR validation with our mobile scanner app. Prevent fraud and eliminate entry queues entirely.", color: "text-emerald-600", bg: "bg-emerald-100", icon: "M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5z" },
+  { title: "Instant Payouts", desc: "Automated settlements directly to your bank account. Manage cash flow better with our fast-track payment cycles.", color: "text-purple-600", bg: "bg-purple-100", icon: "M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" },
+  { title: "Member Management", desc: "Build your community. Track return attendees, offer exclusive member pricing, and send targeted email campaigns.", color: "text-rose-600", bg: "bg-rose-100", icon: "M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" },
+  { title: "Smart Promo Engine", desc: "Dynamic discount codes, early-bird automation, and group deals. Drive sales when you need it most.", color: "text-cyan-600", bg: "bg-cyan-100", icon: "M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z M6 6h.008v.008H6V6z" },
 ];
 
 export default function HomePage() {
   const router = useRouter();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [featuredEvents, setFeaturedEvents] = useState<any[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchLocation, setSearchLocation] = useState('');
-  const [searchDate, setSearchDate] = useState('');
   const [scrollY, setScrollY] = useState(0);
   const [ticketIdx, setTicketIdx] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const heroRef = useRef<HTMLDivElement>(null);
 
-  const loadEvents = () => {
-    fetchEvents({ status: "published", search: searchQuery, location: searchLocation, date: searchDate }).then((data) => {
+  useEffect(() => {
+    fetchEvents({ status: "published" }).then((data) => {
       setFeaturedEvents(Array.isArray(data) ? data : []);
     }).catch(() => setFeaturedEvents([]));
-  };
 
-  useEffect(() => {
-    loadEvents();
-  }, [searchQuery, searchLocation, searchDate]);
-
-  useEffect(() => {
     const onMouse = (e: MouseEvent) => {
       setMousePos({
         x: (e.clientX / window.innerWidth - 0.5) * 2,
@@ -111,7 +96,7 @@ export default function HomePage() {
 
     const ticketInterval = setInterval(() => {
       setTicketIdx(prev => (prev + 1) % HERO_TICKETS.length);
-    }, 4000);
+    }, 4500);
 
     return () => {
       window.removeEventListener("mousemove", onMouse);
@@ -120,182 +105,86 @@ export default function HomePage() {
     };
   }, []);
 
-  const rotateX = mousePos.y * -12;
-  const rotateY = mousePos.x * 12;
-  const parallaxY = scrollY * 0.5;
+  const rotateX = mousePos.y * -10;
+  const rotateY = mousePos.x * 10;
+  const parallaxY = scrollY * 0.4;
+  const modalMinPrice = selectedEvent?.ticketTiers?.length > 0 
+    ? Math.min(...selectedEvent.ticketTiers.map((t: any) => t.price)) 
+    : 0;
+
+  const currentTicket = HERO_TICKETS[ticketIdx];
 
   return (
-    <div className="bg-white text-slate-900 overflow-x-hidden selection:bg-blue-200">
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .marquee-wrapper {
-          overflow: hidden;
-          width: 100%;
-          position: relative;
-          padding: 1rem 0 2rem 0;
-        }
-        .marquee-container {
-          display: flex;
-          width: max-content;
-          animation: marquee 30s linear infinite;
-        }
-        .marquee-container:hover {
-          animation-play-state: paused;
-        }
-        .marquee-item {
-          width: 380px;
-          flex-shrink: 0;
-          margin-right: 2rem;
-          white-space: normal;
-        }
-
-        @keyframes floatSlow {
-          0%, 100% { transform: translateY(0px) translateZ(0); }
-          50% { transform: translateY(-20px) translateZ(0); }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-15px); }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(40px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideRight {
-          from { opacity: 0; transform: translateX(-40px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes scaleIn {
-          from { opacity: 0; transform: scale(0.9); }
-          to { opacity: 1; transform: scale(1); }
-        }
-        @keyframes shimmer {
-          0% { background-position: -1000px 0; }
-          100% { background-position: 1000px 0; }
-        }
-        .animate-slide-up { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        .animate-slide-right { animation: slideRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        .animate-scale-in { animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        .delay-100 { animation-delay: 100ms; }
-        .delay-200 { animation-delay: 200ms; }
-        .delay-300 { animation-delay: 300ms; }
-        .delay-400 { animation-delay: 400ms; }
-        .preserve-3d { transform-style: preserve-3d; }
-        .perspective-1200 { perspective: 1200px; }
-        .backface-hidden { backface-visibility: hidden; }
-
-        .card-3d {
-          transform-style: preserve-3d;
-          transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-        }
-        .card-3d:hover {
-          transform: translateY(-12px) rotateX(5deg) scale(1.02);
-        }
-
-        .shimmer-line {
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-          background-size: 1000px 100%;
-          animation: shimmer 3s infinite;
-        }
-      `}</style>
-
-      {/* HERO SECTION */}
-      <section ref={heroRef} className="relative min-h-screen pt-32 pb-20 px-6 overflow-hidden flex items-center bg-gradient-to-br from-white via-blue-50/30 to-violet-50/40">
-
-        {/* Animated background elements */}
+    <div className="bg-[#f8fafc] text-[#1e293b] selection:bg-orange-200 overflow-x-hidden">
+      {/* HERO SECTION WITH 3D TICKET WIDGET */}
+      <section ref={heroRef} className="relative min-h-[92vh] pt-32 pb-24 px-6 overflow-hidden flex items-center bg-gradient-to-br from-white via-slate-50 to-orange-50/30">
+        
+        {/* Animated background blur */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div
-            className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] rounded-full bg-gradient-to-br from-blue-200/40 to-indigo-200/40 blur-[120px]"
-            style={{ transform: `translateY(${parallaxY * 0.3}px)` }}
+            className="absolute top-[-15%] left-[-10%] w-[70vw] h-[70vw] rounded-full bg-gradient-to-br from-orange-200/40 to-amber-200/40 blur-[140px] opacity-70"
+            style={{ transform: `translateY(${parallaxY * 0.2}px)` }}
           />
           <div
-            className="absolute bottom-[-10%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-gradient-to-br from-violet-200/40 to-purple-200/40 blur-[120px]"
-            style={{ transform: `translateY(${parallaxY * -0.2}px)` }}
+            className="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-gradient-to-br from-blue-200/30 to-indigo-200/30 blur-[140px] opacity-70"
+            style={{ transform: `translateY(${parallaxY * -0.1}px)` }}
           />
-
-          {/* Floating particles */}
-          {[...Array(12)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-2 h-2 rounded-full bg-blue-300/30"
-              style={{
-                left: `${10 + i * 8}%`,
-                top: `${20 + (i % 3) * 25}%`,
-                animation: `float ${4 + (i % 3)}s ease-in-out infinite ${i * 0.5}s`,
-              }}
-            />
-          ))}
         </div>
 
-        {/* Grid Pattern */}
+        {/* Dotted Grid Pattern */}
         <div
           className="absolute inset-0 pointer-events-none opacity-[0.15]"
           style={{
-            backgroundImage: "radial-gradient(circle, #3b82f6 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
-            maskImage: "linear-gradient(to bottom, transparent, white 20%, white 80%, transparent)"
+            backgroundImage: "radial-gradient(circle, #f97316 1.2px, transparent 1.2px)",
+            backgroundSize: "40px 40px",
           }}
         />
 
-        <div className="relative mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center z-10">
-
-          {/* Left: Text Content */}
-          <div className="text-left max-w-2xl mx-auto lg:mx-0">
-            <div className="animate-scale-in inline-flex items-center gap-2 rounded-full border-2 border-blue-200 bg-white shadow-lg shadow-blue-500/10 px-5 py-2 text-xs font-bold text-blue-700 mb-8">
+        <div className="relative mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10">
+          
+          {/* Left: Content */}
+          <div className="lg:col-span-7 text-left">
+            <div className="animate-fade-in inline-flex items-center gap-2.5 rounded-full border border-orange-200 bg-white/90 backdrop-blur shadow-md px-6 py-2.5 text-xs font-bold text-orange-600 mb-8">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-600"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-600"></span>
               </span>
-              India&apos;s Fastest Growing Event Platform
+              India&apos;s Premier Event Platform
             </div>
 
-            <h1 className="animate-slide-up delay-100 text-4xl sm:text-5xl lg:text-7xl font-black tracking-tight leading-[1.05] text-slate-900 mb-6">
+            <h1 className="animate-slide-up text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-[#1e293b] mb-6">
               The Stage is Yours.
               <br />
-              <span className="relative inline-block">
-                <span className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 blur-2xl opacity-30"></span>
-                <span className="relative bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                  Own the Moment.
-                </span>
+              <span className="bg-gradient-to-r from-orange-600 via-amber-600 to-yellow-600 bg-clip-text text-transparent italic">
+                Own the Moment.
               </span>
             </h1>
 
-            <p className="animate-slide-up delay-200 text-lg md:text-xl text-slate-600 mb-10 leading-relaxed max-w-lg">
-              Discover thrilling local events, book tickets instantly, and host your own epic gatherings with powerful, easy-to-use tools.
+            <p className="animate-slide-up delay-100 text-lg md:text-xl text-[#64748b] mb-10 leading-relaxed max-w-xl">
+              Gatherly provides the infrastructure for creators to build unforgettable experiences. Discover, book, and manage world-class events with ease.
             </p>
 
-            <div className="animate-slide-up delay-300 flex flex-wrap items-center gap-4 mb-10">
-              <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const token = localStorage.getItem("access_token");
-                    if (!token) {
-                      router.push("/login");
-                    } else {
-                      router.push("/events");
-                    }
-                  }}
-                  className="group relative inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-500/30 hover:shadow-2xl hover:shadow-blue-500/40 hover:-translate-y-1 transition-all overflow-hidden cursor-pointer"
-                >
-                <span className="shimmer-line absolute inset-0"></span>
-                <span className="relative">Explore Events</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="relative w-5 h-5 group-hover:translate-x-1 transition-transform">
+            <div className="animate-slide-up delay-200 flex flex-wrap items-center gap-5 mb-12">
+              <Link
+                href="/events"
+                className="group relative inline-flex items-center gap-3 rounded-2xl bg-[#f97316] px-8 py-4 text-base font-bold text-white shadow-xl shadow-orange-500/25 hover:bg-[#fb923c] hover:-translate-y-1 transition-all"
+              >
+                Explore Events
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-5 h-5 group-hover:translate-x-1 transition-transform">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-                </svg></button>
+                </svg>
+              </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-8 py-4 text-base font-bold text-slate-700 shadow-lg hover:shadow-xl hover:border-blue-400 hover:-translate-y-1 transition-all"
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-300 bg-white px-8 py-4 text-base font-bold text-[#1e293b] shadow-lg hover:border-orange-400 hover:-translate-y-1 transition-all"
               >
                 Host an Event
               </Link>
             </div>
 
-            <div className="animate-slide-up delay-400 flex items-center gap-6 text-sm font-semibold text-slate-600">
+            <div className="animate-fade-in delay-300 flex items-center gap-6 text-sm font-semibold text-[#64748b]">
               <div className="flex -space-x-3">
-                {["33", "47", "12", "25"].map((img, i) => (
+                {[33, 47, 12, 25, 44].map((img, i) => (
                   <img
                     key={i}
                     src={`https://i.pravatar.cc/100?img=${img}`}
@@ -304,480 +193,391 @@ export default function HomePage() {
                   />
                 ))}
               </div>
-              <p>Trusted by <span className="text-slate-900 font-black">50,000+</span> organizers</p>
+              <p>Trusted by <span className="text-[#1e293b] font-black">50,000+</span> organizers nationwide</p>
             </div>
           </div>
 
-          {/* Right: Enhanced 3D Display */}
-          <div className="hidden lg:flex justify-center items-center h-full perspective-1200">
-            <div
-              className="relative w-full max-w-lg aspect-square preserve-3d transition-transform duration-300 ease-out"
-              style={{
-                transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-              }}
-            >
-              {/* Outer decorative ring */}
-              <div
-                className="absolute inset-0 rounded-full border-2 border-dashed border-blue-300/50 animate-[spin_40s_linear_infinite]"
-                style={{ transform: "translateZ(-80px)" }}
-              />
+          {/* Right: Interactive 3D Ticket Widget with Floating Badges */}
+          <div className="lg:col-span-5 flex justify-center items-center py-10">
+            <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
+              
+              {/* Outer decorative dashed ring */}
+              <div className="absolute inset-4 rounded-full border border-dashed border-orange-300/60 animate-[spin_50s_linear_infinite] pointer-events-none" />
 
-              {/* Inner ring */}
-              <div
-                className="absolute inset-8 rounded-full border border-violet-200/50 animate-[spin_25s_linear_infinite_reverse]"
-                style={{ transform: "translateZ(-40px)" }}
-              />
+              {/* 3D Ticket Card container */}
+              <div 
+                className="relative w-full max-w-[360px] bg-white rounded-[32px] shadow-2xl shadow-orange-500/15 border border-slate-200 overflow-hidden flex flex-col transition-all duration-700 ease-out hover:scale-[1.02]"
+                style={{
+                  transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+                }}
+              >
+                {/* Header Gradient */}
+                <div className={`h-40 bg-gradient-to-br ${currentTicket.gradient} p-6 flex flex-col justify-between text-white relative overflow-hidden transition-all duration-700`}>
+                  <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                  <div className="flex justify-between items-start z-10">
+                    <span className="bg-white/25 backdrop-blur-md px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider">
+                      {currentTicket.type}
+                    </span>
+                    <span className="text-white/90 text-xs font-mono font-bold">{currentTicket.id}</span>
+                  </div>
+                  <div className="z-10">
+                    <h3 className="text-xl font-black mb-0.5">{currentTicket.title}</h3>
+                    <p className="text-xs text-white/90 font-medium">{currentTicket.location}</p>
+                  </div>
+                </div>
 
-              {/* Main Ticket Card Carousel */}
-              <div className="absolute inset-0 preserve-3d">
-                {HERO_TICKETS.map((t, idx) => {
-                  let offset = 0;
-                  if (idx === ticketIdx) offset = 0;
-                  else if (idx === (ticketIdx + 1) % HERO_TICKETS.length) offset = 100;
-                  else offset = -100;
-                  
-                  return (
-                      <div 
-                        key={t.id} 
-                        className="absolute inset-0 preserve-3d transition-all duration-1000 ease-in-out"
-                        style={{ 
-                          transform: `translateX(${offset}%)`, 
-                          opacity: offset === 0 ? 1 : 0,
-                          pointerEvents: offset === 0 ? 'auto' : 'none'
-                        }}
-                      >
-                      <div
-                        className="absolute inset-12 rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col backface-hidden"
-                        style={{
-                          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 0 80px rgba(59, 130, 246, 0.1)"
-                        }}
-                      >
-                        <div className={`h-44 bg-gradient-to-br ${t.gradient} p-6 flex flex-col justify-between text-white relative overflow-hidden transition-colors duration-1000`}>
-                          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-                          <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -translate-y-16 translate-x-16" />
-                          <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-400/20 rounded-full blur-2xl translate-y-10 -translate-x-10" />
+                {/* Card Body */}
+                <div className="p-6 bg-white relative">
+                  <div className="flex justify-between items-center mb-6">
+                    <div>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Date</p>
+                      <p className="font-bold text-slate-900 text-base">{currentTicket.date}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Time</p>
+                      <p className="font-bold text-slate-900 text-base">{currentTicket.time}</p>
+                    </div>
+                  </div>
 
-                          <div className="flex justify-between items-start z-10">
-                            <span className="bg-white/25 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
-                              {t.type}
-                            </span>
-                            <span className="text-white/80 text-sm font-mono">{t.id}</span>
-                          </div>
-                          <div className="z-10">
-                            <h3 className="text-2xl font-black mb-1">{t.title}</h3>
-                            <p className="text-sm text-blue-100 font-medium">{t.location}</p>
-                          </div>
-                        </div>
-
-                        <div className="flex-1 p-6 bg-white relative">
-                          <div className="absolute left-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 -translate-x-3 -translate-y-3" />
-                          <div className="absolute right-0 top-0 w-6 h-6 rounded-full bg-gradient-to-br from-blue-50 to-violet-50 translate-x-3 -translate-y-3" />
-                          <div className="border-t-2 border-dashed border-slate-200 absolute top-0 left-6 right-6" />
-
-                          <div className="flex justify-between items-center mt-3">
-                            <div>
-                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Date</p>
-                              <p className="font-bold text-slate-900 text-lg">{t.date}</p>
-                            </div>
-                            <div className="text-right">
-                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Time</p>
-                              <p className="font-bold text-slate-900 text-lg">{t.time}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-4 mt-8">
-                            <div className="w-20 h-20 bg-gradient-to-br from-slate-100 to-slate-200 rounded-2xl p-2 shadow-inner">
-                              <div className="w-full h-full bg-[url('https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg')] bg-cover opacity-70" />
-                            </div>
-                            <div>
-                              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Admit</p>
-                              <p className="text-2xl font-black text-slate-900">{t.admit}</p>
-                            </div>
-                          </div>
-                        </div>
+                  <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                    <div className="flex items-center gap-3">
+                      <div className="w-14 h-14 bg-slate-50 rounded-xl p-1.5 border border-slate-100">
+                        <div className="w-full h-full bg-[url('https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg')] bg-cover opacity-80" />
                       </div>
-
-                      {/* Floating badge 1 */}
-                      <div
-                        className="absolute top-4 right-[-30px] w-36 rounded-2xl bg-white shadow-2xl border border-slate-100 p-4"
-                        style={{
-                          transform: "translateZ(100px) rotate(-8deg)",
-                          animation: "floatSlow 5s ease-in-out infinite 0.5s"
-                        }}
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center mb-3 shadow-lg">
-                          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/>
-                          </svg>
-                        </div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t.badge1Label}</p>
-                        <p className="font-black text-slate-900">{t.badge1Value}</p>
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Admit</p>
+                        <p className="text-lg font-black text-slate-900">{currentTicket.admit}</p>
                       </div>
-
-                      {/* Floating badge 2 */}
-                      <div
-                        className="absolute bottom-16 left-[-50px] w-44 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 shadow-2xl p-4 text-white"
-                        style={{
-                          transform: "translateZ(120px) rotate(6deg)",
-                          animation: "floatSlow 7s ease-in-out infinite 1s"
-                        }}
-                      >
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className={`w-10 h-10 rounded-xl ${t.badge2IconBg} flex items-center justify-center shadow-lg transition-colors duration-1000`}>
-                            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                            </svg>
-                          </div>
-                          <div>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t.badge2Subtitle}</p>
-                            <p className="font-bold">{t.badge2Title}</p>
-                          </div>
-                        </div>
-                        <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
-                          <div className="bg-gradient-to-r from-blue-400 to-cyan-400 w-2/3 h-full rounded-full" />
-                        </div>
-                      </div>
-                      </div>
-                    );
-                })}
+                    </div>
+                    <div className="text-right">
+                      <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase">
+                        Verified
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </div>
+
+              {/* Floating Badge 1: Confirmed Payment */}
+              <div 
+                className="absolute top-8 left-[-15px] sm:left-[-30px] bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-100 p-3.5 flex items-center gap-3 animate-float"
+                style={{ animationDelay: '0.2s' }}
+              >
+                <div className="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-md">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div>
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-wider">{currentTicket.badge1Label}</p>
+                  <p className="text-xs font-black text-slate-900">{currentTicket.badge1Value}</p>
+                </div>
+              </div>
+
+              {/* Floating Badge 2: Live Stream / Session */}
+              <div 
+                className="absolute bottom-10 right-[-15px] sm:right-[-35px] bg-slate-900/95 backdrop-blur-md rounded-2xl shadow-2xl p-4 text-white max-w-[180px]"
+                style={{ animationDelay: '1.2s', animation: 'float 6s ease-in-out infinite' }}
+              >
+                <div className="flex items-center gap-2.5 mb-2">
+                  <div className={`w-7 h-7 rounded-lg ${currentTicket.badge2IconBg} flex items-center justify-center shadow`}>
+                    <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  </div>
+                  <div>
+                    <p className="text-[9px] font-bold text-orange-400 uppercase tracking-wider">{currentTicket.badge2Subtitle}</p>
+                    <p className="text-xs font-bold text-white truncate max-w-[100px]">{currentTicket.badge2Title}</p>
+                  </div>
+                </div>
+                <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div className="bg-orange-500 w-3/4 h-full rounded-full animate-pulse" />
+                </div>
+              </div>
+
             </div>
           </div>
+
         </div>
       </section>
 
-      {/* STATS BAR - Enhanced */}
-      <section className="border-y border-slate-200 bg-white shadow-inner">
-        <div className="mx-auto max-w-7xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
-          {STATS.map((s, i) => (
-            <div
-              key={s.label}
-              className="p-6 md:p-10 text-center group hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 transition-all duration-500 cursor-default"
-              style={{ animationDelay: `${i * 100}ms` }}
-            >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white mb-4 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-lg">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-7 h-7">
-                  <path strokeLinecap="round" strokeLinejoin="round" d={s.icon}/>
-                </svg>
-              </div>
-              <p className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                {s.value}
-              </p>
-              <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-wider">{s.label}</p>
+      {/* STATS STRIP */}
+      <section className="relative z-25 -mt-10 mx-auto max-w-6xl px-6">
+        <div className="bg-white rounded-[32px] shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-50">
+          {STATS.map((s) => (
+            <div key={s.label} className="p-8 text-center group hover:bg-orange-50/30 transition-colors">
+              <div className="text-3xl md:text-4xl font-black text-[#1e293b] mb-2">{s.value}</div>
+              <div className="text-xs font-black text-[#64748b] uppercase tracking-widest">{s.label}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* TRENDING EVENTS */}
-      <section className="py-24 px-6 bg-gradient-to-b from-slate-50 to-white relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full blur-[150px] opacity-40" />
-
-        <div className="mx-auto max-w-7xl relative">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 gap-6">
-            <div>
-              <p className="text-sm font-black uppercase tracking-widest text-violet-600 mb-3">Happening Soon</p>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">Trending Events</h2>
-            </div>
-            <Link href="/events" className="group inline-flex items-center gap-2 text-base font-bold text-blue-600 hover:text-blue-800 transition-colors">
-              Explore All
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5 group-hover:translate-x-1 transition-transform">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
-              </svg></Link>
-          </div>
-
-          
-            <div className="marquee-wrapper">
-              {featuredEvents.length === 0 ? (
-                
-              <p className="col-span-3 text-center text-slate-400 py-16 text-base font-medium">
-                No published events yet. Check back soon!
-              </p>
-            
-              ) : (
-                <div className="marquee-container">
-                  {featuredEvents.map((evt, idx) => {
-                    const i = idx;
-                    
-              const gradients: Record<string, string> = {
-                conference: "from-blue-500 to-indigo-600",
-                concert: "from-purple-500 to-pink-600",
-                wedding: "from-rose-500 to-red-500",
-                b2b: "from-emerald-500 to-teal-600",
-              };
-              const minPrice = Math.min(...evt.ticketTiers.map((t: { price: number }) => t.price));
-
-              return (
-                <button onClick={() => setSelectedEvent(evt)}
-                  key={`${evt.id}-${idx}`}
-                  
-                  className="card-3d relative text-left w-full h-full flex flex-col bg-white rounded-3xl border-2 border-slate-100 overflow-hidden group shadow-lg hover:shadow-2xl hover:border-blue-200"
-                  style={{ animationDelay: `${i * 100}ms` }}
-                >
-                  <div className={`h-2 w-full bg-gradient-to-r ${gradients[evt.category] || gradients.conference}`} />
-
-                  <div className="p-7 flex flex-col flex-1">
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="rounded-full bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-slate-700 border border-slate-200">
-                        {evt.category}
-                      </span>
-                      <span className="text-sm font-bold text-slate-500">
-                        {new Date(evt.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                      </span>
-                    </div>
-
-                    <h3 className="font-black text-slate-900 text-xl leading-tight mb-4 group-hover:text-blue-600 transition-colors line-clamp-2">
-                      {evt.title}
-                    </h3>
-
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-6 leading-relaxed">
-                      {evt.description}
-                    </p>
-
-                    <div className="mt-auto pt-5 border-t-2 border-slate-100 flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                        <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        {evt.city || evt.venueName}
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</p>
-                        <p className="font-black text-slate-900 text-lg">Rs {minPrice.toLocaleString("en-IN")}</p>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              );
-            
-                    return (
-                      <div className="marquee-item" key={`${evt.id}-${idx}`}>
-                        {/* The button returned by original logic */}
-                        
-                <button onClick={() => setSelectedEvent(evt)}
-                  
-                  
-                  className="card-3d relative text-left w-full h-full flex flex-col bg-white rounded-3xl border-2 border-slate-100 overflow-hidden group shadow-lg hover:shadow-2xl hover:border-blue-200"
-                  style={{ animationDelay: `${i * 100}ms` }}
-                >
-                  <div className={`h-2 w-full bg-gradient-to-r ${gradients[evt.category] || gradients.conference}`} />
-
-                  <div className="p-7 flex flex-col flex-1">
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="rounded-full bg-gradient-to-r from-slate-100 to-slate-50 px-4 py-1.5 text-xs font-black uppercase tracking-wider text-slate-700 border border-slate-200">
-                        {evt.category}
-                      </span>
-                      <span className="text-sm font-bold text-slate-500">
-                        {new Date(evt.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                      </span>
-                    </div>
-
-                    <h3 className="font-black text-slate-900 text-xl leading-tight mb-4 group-hover:text-blue-600 transition-colors line-clamp-2">
-                      {evt.title}
-                    </h3>
-
-                    <p className="text-sm text-slate-600 line-clamp-2 mb-6 leading-relaxed">
-                      {evt.description}
-                    </p>
-
-                    <div className="mt-auto pt-5 border-t-2 border-slate-100 flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                        <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                        {evt.city || evt.venueName}
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">From</p>
-                        <p className="font-black text-slate-900 text-lg">Rs {minPrice.toLocaleString("en-IN")}</p>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              )
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-    
-        </div>
-      </section>
-
-      {/* HOW IT WORKS - Enhanced */}
-      <section className="py-24 px-6 bg-white border-y border-slate-200 overflow-hidden relative">
-        <div className="absolute left-0 top-1/2 w-1/3 h-1/2 bg-gradient-to-r from-blue-50 to-transparent pointer-events-none" />
-        <div className="absolute right-0 bottom-0 w-1/3 h-1/2 bg-gradient-to-l from-violet-50 to-transparent pointer-events-none" />
-
-        <div className="mx-auto max-w-6xl relative">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-5">How Gatherly Works</h2>
-            <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed px-4">
-              Three simple steps to secure your spot at the best events in the country.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
-            <div className="hidden md:block absolute top-16 left-[16.666%] right-[16.666%] h-1 bg-gradient-to-r from-blue-200 via-violet-200 to-emerald-200 z-0" />
-
-            {STEPS.map((step, i) => (
-              <div key={step.num} className="relative z-10 text-center">
-                <div
-                  className={`w-20 h-20 md:w-32 md:h-32 mx-auto rounded-3xl ${step.bg} ${step.color} flex items-center justify-center text-3xl md:text-5xl font-black shadow-xl mb-4 md:mb-8 transform transition-all duration-500 hover:-translate-y-3 hover:rotate-3 hover:scale-105`}
-                  style={{ animationDelay: `${i * 150}ms` }}
-                >
-                  {step.num}
-                </div>
-                <h3 className="text-xl md:text-2xl font-black text-slate-900 mb-2 md:mb-4">{step.title}</h3>
-                <p className="text-slate-600 leading-relaxed max-w-xs mx-auto text-base md:text-lg">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FOR ORGANIZERS */}
-      <section className="py-24 px-6 bg-gradient-to-b from-slate-50 to-blue-50/30">
+      <section className="py-32 px-6">
         <div className="mx-auto max-w-7xl">
-          <div className="text-center mb-20">
-            <p className="text-sm font-black uppercase tracking-widest text-emerald-600 mb-3">For Organizers</p>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-5 px-4">
-              Everything to run a flawless event.
-            </h2>
-            <p className="text-base sm:text-lg md:text-xl text-slate-600 max-w-2xl mx-auto px-4">
-              Powerful tools that make event management effortless.
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+            <div className="max-w-2xl">
+              <p className="text-sm font-black uppercase tracking-[0.2em] text-orange-600 mb-4">Live Discovery</p>
+              <h2 className="text-4xl md:text-6xl font-black text-[#1e293b] tracking-tight mb-6">Trending Near You</h2>
+              <p className="text-lg text-[#64748b] leading-relaxed">
+                Hand-picked experiences tailored for your city. From sold-out concerts to exclusive tech summits.
+              </p>
+            </div>
+            <Link href="/events" className="group inline-flex items-center gap-3 text-lg font-bold text-orange-600 hover:text-orange-700 transition-all">
+              View All Events
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-5 h-5 group-hover:translate-x-2 transition-transform">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3"/>
+              </svg>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {featuredEvents.length === 0 ? (
+              [1, 2, 3].map((i) => (
+                <div key={i} className="bg-slate-50 border border-slate-100 rounded-[32px] h-[400px] animate-pulse" />
+              ))
+            ) : (
+              featuredEvents.slice(0, 3).map((evt: any) => {
+                const minPrice = evt.ticketTiers?.length > 0 ? Math.min(...evt.ticketTiers.map((t: any) => t.price)) : 0;
+                return (
+                  <button
+                    onClick={() => setSelectedEvent(evt)}
+                    key={evt.id}
+                    className="group bg-white rounded-[32px] border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl hover:border-orange-200 transition-all duration-500 text-left flex flex-col h-full cursor-pointer"
+                  >
+                    <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+                      {evt.bannerUrl ? (
+                        <img src={evt.bannerUrl} alt={evt.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-orange-100 to-amber-50 flex items-center justify-center">
+                          <span className="text-orange-400 font-bold uppercase tracking-widest text-sm">Gatherly Event</span>
+                        </div>
+                      )}
+                      <div className="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1.5 rounded-full text-xs font-black text-orange-600 shadow-sm uppercase tracking-wider">
+                        {evt.category}
+                      </div>
+                    </div>
+                    <div className="p-8 flex flex-col flex-1">
+                      <div className="text-sm font-bold text-orange-600 mb-4">
+                        {new Date(evt.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      </div>
+                      <h3 className="text-2xl font-black text-[#1e293b] mb-4 line-clamp-2 leading-tight group-hover:text-orange-600 transition-colors">
+                        {evt.title}
+                      </h3>
+                      <p className="text-[#64748b] text-sm line-clamp-3 mb-8 leading-relaxed">
+                        {evt.description}
+                      </p>
+                      <div className="mt-auto pt-6 border-t border-slate-100 flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm font-bold text-[#64748b]">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5 opacity-50"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+                          {evt.city || evt.venueName}
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] font-black uppercase text-slate-400 mb-1">Tickets From</p>
+                          <p className="text-xl font-black text-[#1e293b]">₹{minPrice.toLocaleString("en-IN")}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* CORE FEATURES */}
+      <section className="py-32 px-6 bg-slate-950 text-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-[0.03]" />
+        
+        <div className="mx-auto max-w-7xl relative z-10">
+          <div className="text-center mb-24">
+            <p className="text-sm font-black uppercase tracking-[0.4em] text-orange-500 mb-6">Capabilities</p>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tight mb-8">Built for Modern Organizers</h2>
+            <p className="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+              We&apos;ve removed every friction point in event management. Scaling from 10 to 10,000 attendees is now a single-click experience.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {FEATURES.map((f, i) => (
-              <div
-                key={f.title}
-                className="bg-white rounded-3xl p-8 border-2 border-slate-100 hover:border-blue-200 hover:shadow-2xl transition-all duration-500 group"
-                style={{ animationDelay: `${i * 100}ms` }}
-              >
-                <div className={`w-16 h-16 rounded-2xl ${f.bg} ${f.color} flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-lg`}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-8 h-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {FEATURES.map((f) => (
+              <div key={f.title} className="bg-white/5 backdrop-blur-sm p-10 rounded-[40px] border border-white/10 hover:border-orange-500/50 hover:bg-white/10 transition-all duration-500 group">
+                <div className={`w-16 h-16 rounded-2xl ${f.bg} ${f.color} flex items-center justify-center mb-8 shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-transform`}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-8 h-8">
                     <path strokeLinecap="round" strokeLinejoin="round" d={f.icon}/>
                   </svg>
                 </div>
-                <h3 className="text-xl font-black text-slate-900 mb-4">{f.title}</h3>
-                <p className="text-slate-600 leading-relaxed">{f.desc}</p>
+                <h3 className="text-2xl font-black mb-4">{f.title}</h3>
+                <p className="text-slate-400 leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA BANNER - Enhanced */}
-      <section className="py-28 px-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700" />
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-white/10 rounded-full blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-400/20 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="relative mx-auto max-w-4xl text-center text-white">
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight mb-6 px-4">
-            Ready to create something memorable?
+      {/* FINAL CTA */}
+      <section className="py-40 px-6 bg-white relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-orange-100/50 rounded-full blur-[150px] opacity-60" />
+        
+        <div className="relative mx-auto max-w-4xl text-center">
+          <h2 className="text-5xl md:text-7xl font-black text-[#1e293b] tracking-tight mb-10 leading-[1.1]">
+            Ready to make your<br />next event iconic?
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-blue-100 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed px-6">
-            Join thousands of event organizers who trust Gatherly to manage ticketing, analytics, and check-ins.
+          <p className="text-xl text-[#64748b] mb-14 max-w-2xl mx-auto leading-relaxed">
+            Join the community of forward-thinking organizers who are redefining the Indian event landscape with Gatherly.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-5">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
             <Link
               href="/register"
-              className="inline-flex items-center justify-center gap-3 rounded-2xl bg-white px-8 py-4 md:px-10 md:py-5 text-base md:text-lg font-black text-blue-600 shadow-2xl shadow-blue-900/30 hover:scale-105 transition-transform"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-[24px] bg-[#f97316] px-12 py-6 text-xl font-black text-white shadow-2xl shadow-orange-500/40 hover:bg-[#fb923c] hover:scale-105 transition-all"
             >
-              Start for Free
+              Get Started for Free
             </Link>
             <Link
-              href="/events"
-              className="inline-flex items-center gap-3 rounded-2xl border-2 border-white/40 bg-white/10 backdrop-blur-md px-10 py-5 text-lg font-black text-white hover:bg-white/20 transition-all"
+              href="/about"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[24px] border-2 border-slate-200 bg-white px-12 py-6 text-xl font-bold text-[#1e293b] hover:border-orange-400 transition-all"
             >
-              Browse Events
+              Talk to Our Team
             </Link>
           </div>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-slate-900 px-6 py-16 text-slate-400">
+      <footer className="bg-[#0a0e17] text-white pt-24 pb-12 px-6">
         <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-8 mb-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-black text-xl shadow-lg">
-                G
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-16 mb-24">
+            <div className="lg:col-span-2">
+              <Link href="/" className="flex items-center gap-3 mb-8">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-600 text-white font-black text-2xl shadow-lg">
+                  G
+                </div>
+                <span className="text-3xl font-black text-white tracking-tighter">Gather<span className="text-orange-500">ly</span></span>
+              </Link>
+              <p className="text-slate-400 text-lg leading-relaxed mb-10 max-w-sm">
+                India&apos;s leading end-to-end event infrastructure. Empowering creators to deliver flawless experiences.
+              </p>
+              <div className="flex gap-5">
+                {['twitter', 'linkedin', 'instagram', 'facebook'].map((social) => (
+                  <a key={social} href={`#${social}`} className="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-all text-slate-400">
+                    <span className="sr-only">{social}</span>
+                    <div className="w-5 h-5 bg-current opacity-60" style={{ maskImage: `url('https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/${social}.svg')`, maskSize: 'contain', maskRepeat: 'no-repeat' }} />
+                  </a>
+                ))}
               </div>
-              <span className="text-2xl font-black text-white">Gather<span className="text-blue-400">ly</span></span>
             </div>
-            <div className="flex gap-8 text-sm font-semibold">
-              <a href="/privacy" className="hover:text-white transition">Privacy</a>
-              <a href="/terms" className="hover:text-white transition">Terms</a>
-              <a href="/support" className="hover:text-white transition">Support</a>
-              <a href="/about" className="hover:text-white transition">About</a>
+
+            <div>
+              <h4 className="font-black text-lg mb-8 uppercase tracking-widest text-white/50">Product</h4>
+              <ul className="space-y-4 font-bold text-slate-400">
+                <li><Link href="/events" className="hover:text-orange-500 transition">Browse Events</Link></li>
+                <li><Link href="/register" className="hover:text-orange-500 transition">Host an Event</Link></li>
+                <li><Link href="/features" className="hover:text-orange-500 transition">Capabilities</Link></li>
+                <li><Link href="/pricing" className="hover:text-orange-500 transition">Pricing</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-black text-lg mb-8 uppercase tracking-widest text-white/50">Company</h4>
+              <ul className="space-y-4 font-bold text-slate-400">
+                <li><Link href="/about" className="hover:text-orange-500 transition">Our Story</Link></li>
+                <li><Link href="/careers" className="hover:text-orange-500 transition">Careers</Link></li>
+                <li><Link href="/blog" className="hover:text-orange-500 transition">Insights</Link></li>
+                <li><Link href="/contact" className="hover:text-orange-500 transition">Contact Us</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-black text-lg mb-8 uppercase tracking-widest text-white/50">Legal</h4>
+              <ul className="space-y-4 font-bold text-slate-400">
+                <li><Link href="/privacy" className="hover:text-orange-500 transition">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="hover:text-orange-500 transition">Terms of Service</Link></li>
+                <li><Link href="/support" className="hover:text-orange-500 transition">Support Center</Link></li>
+              </ul>
             </div>
           </div>
-          <div className="border-t border-slate-800 pt-8 text-center text-sm">
-            <p>&copy; {new Date().getUTCFullYear()} Gatherly. Built for India&apos;s event ecosystem.</p>
+
+          <div className="border-t border-white/10 pt-12 flex flex-col md:flex-row items-center justify-between gap-6 text-slate-500 text-sm font-bold">
+            <p>&copy; {new Date().getUTCFullYear()} Gatherly Systems Pvt Ltd. Built with pride in India.</p>
+            <div className="flex gap-10">
+              <span>Security Verified</span>
+              <span>ISO 27001 Certified</span>
+            </div>
           </div>
         </div>
       </footer>
 
-      {/* Event Details Modal */}
+      {/* EVENT MODAL */}
       {selectedEvent && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setSelectedEvent(null)} />
-          <div className="relative bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-in">
-            <button onClick={() => setSelectedEvent(null)} className="absolute top-4 right-4 w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-900 z-10 transition-colors">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+          <div className="absolute inset-0 bg-[#0a0e17]/80 backdrop-blur-md animate-fade-in" onClick={() => setSelectedEvent(null)} />
+          <div className="relative bg-white rounded-[40px] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl animate-scale-in">
+            <button onClick={() => setSelectedEvent(null)} className="absolute top-6 right-6 w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors z-20">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="w-6 h-6"><path d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
             
-            {selectedEvent.bannerUrl ? (
-              <img src={selectedEvent.bannerUrl} alt={selectedEvent.title} className="w-full h-64 object-cover" />
-            ) : (
-              <div className="w-full h-48 bg-gradient-to-br from-blue-500 to-violet-600" />
-            )}
-            
-            <div className="p-8">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="rounded-full bg-blue-100 text-blue-700 px-3 py-1 text-xs font-black uppercase tracking-wider">
-                  {selectedEvent.category}
-                </span>
-                <span className="text-sm font-bold text-slate-500">
-                  {new Date(selectedEvent.startDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                </span>
+            <div className="grid grid-cols-1 lg:grid-cols-2">
+              <div className="relative h-64 lg:h-full min-h-[300px]">
+                {selectedEvent.bannerUrl ? (
+                  <img src={selectedEvent.bannerUrl} alt={selectedEvent.title} className="absolute inset-0 w-full h-full object-cover" />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center">
+                    <span className="text-white/30 text-5xl font-black italic">G</span>
+                  </div>
+                )}
               </div>
               
-              <h2 className="text-3xl font-black text-slate-900 mb-4">{selectedEvent.title}</h2>
-              <p className="text-slate-600 mb-8 whitespace-pre-wrap">{selectedEvent.description}</p>
-              
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 p-6 rounded-2xl border-2 border-slate-100">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Starting From</p>
-                  <p className="text-2xl font-black text-slate-900">
-                    {selectedEvent.ticketTiers?.length > 0 
-                      ? `Rs ${Math.min(...selectedEvent.ticketTiers.map((t: any) => t.price))}` 
-                      : "Free"}
-                  </p>
+              <div className="p-10 lg:p-14">
+                <div className="flex items-center gap-3 mb-6">
+                  <span className="bg-orange-100 text-orange-700 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest">
+                    {selectedEvent.category}
+                  </span>
                 </div>
-                <Link
-                  href={`/checkout/${selectedEvent.id}`}
-                  className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-3 rounded-xl font-bold text-center hover:-translate-y-1 hover:shadow-lg transition-all"
-                >
-                  Book Tickets
-                </Link>
+                
+                <h2 className="text-3xl md:text-4xl font-black text-[#1e293b] mb-6 leading-tight">{selectedEvent.title}</h2>
+                <div className="flex flex-col gap-4 text-[#64748b] mb-10 font-bold">
+                  <div className="flex items-center gap-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5 opacity-60"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    {new Date(selectedEvent.startDate).toLocaleDateString("en-IN", { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5 opacity-60"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Starts {new Date(selectedEvent.startDate).toLocaleTimeString("en-IN", { hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+
+                <p className="text-slate-600 mb-12 leading-relaxed text-lg whitespace-pre-wrap">
+                  {selectedEvent.description}
+                </p>
+
+                <div className="bg-slate-50 p-8 rounded-[32px] border-2 border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6">
+                  <div>
+                    <p className="text-xs font-black uppercase text-slate-400 tracking-widest mb-1">Starting From</p>
+                    <p className="text-3xl font-black text-[#1e293b]">₹{modalMinPrice.toLocaleString("en-IN")}</p>
+                  </div>
+                  <Link
+                    href={`/checkout/${selectedEvent.id}`}
+                    className="w-full sm:w-auto bg-[#f97316] text-white px-10 py-4 rounded-[20px] font-black text-center shadow-xl shadow-orange-500/30 hover:bg-[#fb923c] transition-all"
+                  >
+                    Book Now
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
 
+      {/* GLOBAL ANIMATION STYLES */}
+      <style jsx global>{`
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slide-up { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scale-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+        .animate-fade-in { animation: fade-in 0.8s ease-out forwards; }
+        .animate-slide-up { animation: slide-up 1s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+        .animate-scale-in { animation: scale-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+      `}</style>
     </div>
   );
 }
-
-
-
