@@ -1,4 +1,4 @@
-﻿"use client";
+'use client';
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { loginUser } from "@/lib/api";
+import AuthCard from "@/app/components/auth/AuthCard";
 
 const loginSchema = z.object({
   email: z.string().min(1, "Enter an email or phone number"),
@@ -19,24 +20,21 @@ type Role = "attendee" | "organizer" | "admin";
 
 export const dynamic = "force-dynamic";
 
-const ROLE_CONFIG: Record<Role, { label: string; hint: string; redirect: string; color: string }> = {
+const ROLE_CONFIG: Record<Role, { label: string; hint: string; redirect: string }> = {
   attendee: {
     label: "Attendee",
-    hint: "Browse and book events across India.",
+    hint: "Browse and book events seamlessly.",
     redirect: "/events",
-    color: "bg-emerald-600",
   },
   organizer: {
     label: "Organizer",
-    hint: "Manage your events, tickets, and analytics.",
+    hint: "Manage your events, tickets, and telemetry.",
     redirect: "/dashboard",
-    color: "bg-blue-600",
   },
   admin: {
     label: "Admin",
-    hint: "Full platform access â€” users, events, settings.",
+    hint: "Full enterprise platform access.",
     redirect: "/admin",
-    color: "bg-red-600",
   },
 };
 
@@ -63,10 +61,9 @@ export default function LoginPage() {
       const result = await loginUser(values.email, values.password);
       const realRole = result.user?.role || selectedRole;
 
-      // Block if role doesn't match
       if (realRole !== selectedRole) {
         setServerError(
-          `This account is registered as "${realRole}". Please switch to the correct role tab.`
+          `This account is registered as "${realRole}". Please switch to the correct role.`
         );
         return;
       }
@@ -78,7 +75,6 @@ export default function LoginPage() {
         role: realRole,
       });
 
-      // eslint-disable-next-line react-hooks/immutability
       document.cookie = `auth_user=${encodeURIComponent(userPayload)}; path=/; max-age=604800; SameSite=Lax`;
       localStorage.setItem("access_token", result.access_token);
       localStorage.setItem("user_info", userPayload);
@@ -94,126 +90,102 @@ export default function LoginPage() {
   const cfg = ROLE_CONFIG[selectedRole];
 
   return (
-    <main className="relative min-h-[90vh] flex items-center justify-center px-6 py-16 bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 text-white overflow-hidden">
-      <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+    <main className="relative min-h-screen flex items-center justify-center px-6 py-20 bg-[#070b14] text-white overflow-hidden">
 
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-700/60 bg-slate-900/80 p-8 sm:p-10 shadow-2xl shadow-blue-500/10 backdrop-blur-xl">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 text-white font-black text-xl shadow-lg shadow-blue-500/30">
-              G
-            </div>
-            <span className="text-2xl font-black tracking-tight text-white">
-              Gather<span className="text-blue-400">ly</span>
-            </span>
-          </Link>
-          <h1 className="mt-4 text-2xl font-black text-white tracking-tight">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-400">Select your account type and sign in.</p>
-        </div>
+      {/* Subtle ambient glow behind card — one moment only */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-orange-900/10 blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-slate-900/30 blur-[120px]" />
+      </div>
 
-        {/* 3-Way Role Toggle */}
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 text-center">
-            Sign in as
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.entries(ROLE_CONFIG) as [Role, typeof ROLE_CONFIG[Role]][]).map(([role, rc]) => (
-              <button
-                key={role}
-                type="button"
-                onClick={() => { setSelectedRole(role); setServerError(""); }}
-                className={`rounded-xl border py-2.5 px-2 text-xs font-bold transition-all ${
-                  selectedRole === role
-                    ? role === "admin"
-                      ? "bg-red-600 border-red-500 text-white shadow-lg shadow-red-500/20"
-                      : role === "organizer"
-                      ? "bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/20"
-                      : "bg-emerald-600 border-emerald-500 text-white shadow-lg shadow-emerald-500/20"
-                    : "border-slate-700 bg-slate-800/60 text-slate-400 hover:text-white hover:border-slate-500"
-                }`}
-              >
-                {rc.label}
-              </button>
-            ))}
-          </div>
-          <div className={`mt-3 rounded-xl border px-3 py-2 text-center text-[11px] font-medium transition-colors ${
-            selectedRole === "admin"
-              ? "border-red-500/30 bg-red-500/10 text-red-300"
-              : selectedRole === "organizer"
-              ? "border-blue-500/30 bg-blue-500/10 text-blue-300"
-              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-          }`}>
-            {cfg.hint}
-          </div>
-        </div>
-
-        {/* Login Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="relative w-full max-w-md perspective-1000">
+        <AuthCard title="Sign in" subtitle="Welcome back to Gatherly">
+          {/* Role selector */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Email or Phone Number</label>
-            <input
-              type="text"
-              placeholder="you@example.com or +91..."
-              {...register("email")}
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-            />
-            {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
+            <p className="text-[10px] font-semibold tracking-[0.12em] text-slate-500 uppercase mb-3 text-center">
+              Portal access
+            </p>
+            <div className="grid grid-cols-3 gap-2 bg-[#111827] p-1 rounded-xl border border-slate-800">
+              {(Object.entries(ROLE_CONFIG) as [Role, typeof ROLE_CONFIG[Role]][]).map(([role, rc]) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => { setSelectedRole(role); setServerError(""); }}
+                  className={`rounded-lg py-2.5 px-2 text-xs font-medium transition-colors duration-200 ${
+                    selectedRole === role
+                      ? "bg-white text-[#070b14] shadow-sm"
+                      : "text-slate-400 hover:text-white hover:bg-[#111827]"
+                  }`}
+                >
+                  {rc.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-center text-xs text-slate-500">
+              {cfg.hint}
+            </p>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300">Password</label>
-              <Link href="/forgot-password" className="text-xs text-blue-400 hover:underline">Forgot password?</Link>
-            </div>
-            <div className="relative mt-1.5">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                Email or phone number
+              </label>
               <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                {...register("password")}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/60 pl-4 pr-10 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                type="text"
+                placeholder="you@example.com or +91..."
+                {...register("email")}
+                className="w-full rounded-lg border border-slate-700 bg-[#111827] px-4 py-3 text-sm text-white placeholder-slate-600 focus:border-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-600 transition-colors"
               />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 focus:outline-none"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+              {errors.email && <p className="mt-1 text-xs text-rose-400 font-medium">{errors.email.message}</p>}
             </div>
-            {errors.password && <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>}
-          </div>
 
-          {serverError && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-400 text-center">
-              {serverError}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-sm font-medium text-slate-300">Password</label>
+                <Link href="/forgot-password" className="text-xs font-medium text-accent hover:underline">Forgot password?</Link>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your secure password"
+                  {...register("password")}
+                  className="w-full rounded-lg border border-slate-700 bg-[#111827] pl-4 pr-12 py-3 text-sm text-white placeholder-slate-600 focus:border-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-600 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white focus:outline-none cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className="mt-1 text-xs text-rose-400 font-medium">{errors.password.message}</p>}
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`w-full rounded-xl py-3 text-sm font-bold text-white shadow-lg transition disabled:opacity-60 cursor-pointer ${
-              selectedRole === "admin"
-                ? "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-500/25"
-                : selectedRole === "organizer"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/25"
-                : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/25"
-            }`}
-          >
-            {isSubmitting ? "Signing in..." : `Sign in as ${cfg.label}`}
-          </button>
-        </form>
+            {serverError && (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-400 font-medium text-center">
+                {serverError}
+              </div>
+            )}
 
-        <p className="mt-6 text-center text-xs text-slate-400">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-semibold text-cyan-400 hover:underline">
-            Create a free account
-          </Link>
-        </p>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-lg bg-accent px-4 py-3 text-sm font-bold text-white shadow-lg shadow-orange-900/30 hover:bg-accent-soft hover:shadow-orange-900/40 hover:-translate-y-0.5 transition-all disabled:opacity-70 cursor-pointer active:scale-95"
+            >
+              {isSubmitting ? "Signing in..." : `Sign in as ${cfg.label}`}
+            </button>
+          </form>
+
+          <p className="mt-10 text-center text-sm text-slate-400">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="font-bold text-white hover:underline">
+              Create free account
+            </Link>
+          </p>
+        </AuthCard>
       </div>
     </main>
   );
 }
-
